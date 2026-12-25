@@ -1,0 +1,157 @@
+/* Startup for the i.MX RT1176 Cortex-M7: vector table, watchdogs off, MPU,
+ * instruction cache, .data/.bss init, FPU enable. */
+#include <stdint.h>
+
+#define REG32(addr) (*(volatile uint32_t *)(addr))
+#define REG16(addr) (*(volatile uint16_t *)(addr))
+
+extern uint32_t _estack, _sidata, _sdata, _edata, _sbss, _ebss;
+extern int main(void);
+
+void Reset_Handler(void);
+void Default_Handler(void);
+void HardFault_Handler(void);
+void NMI_Handler(void)        __attribute__((weak, alias("Default_Handler")));
+void MemManage_Handler(void)  __attribute__((weak, alias("Default_Handler")));
+void BusFault_Handler(void)   __attribute__((weak, alias("Default_Handler")));
+void UsageFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
+void SVC_Handler(void)        __attribute__((weak, alias("Default_Handler")));
+void DebugMon_Handler(void)   __attribute__((weak, alias("Default_Handler")));
+void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));
+void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
+
+/* 16 core vectors + 218 i.MX RT1176 IRQs, all IRQs to Default_Handler. */
+#define NUM_IRQS 218
+
+__attribute__((section(".isr_vector"), used))
+const void *const g_vectors[16 + NUM_IRQS] = {
+    [0]  = &_estack,
+    [1]  = Reset_Handler,
+    [2]  = NMI_Handler,
+    [3]  = HardFault_Handler,
+    [4]  = MemManage_Handler,
+    [5]  = BusFault_Handler,
+    [6]  = UsageFault_Handler,
+    [11] = SVC_Handler,
+    [12] = DebugMon_Handler,
+    [14] = PendSV_Handler,
+    [15] = SysTick_Handler,
+    [16 ... 16 + NUM_IRQS - 1] = Default_Handler,
+};
+
+/* WDOG1/2 and RTWDOG3/4: nobody feeds them, so switch them off. */
+static void watchdogs_off(void)
+{
+    static const uint32_t wdog[] = { 0x40030000u, 0x40034000u };
+    static const uint32_t rtwdog[] = { 0x40038000u, 0x40C10000u };
+
+    for (uint32_t i = 0; i < 2u; i++) {
+        if (REG16(wdog[i]) & (1u << 2)) {               /* WCR.WDE */
+            REG16(wdog[i]) &= (uint16_t)~(1u << 2);
+        }
+    }
+    for (uint32_t i = 0; i < 2u; i++) {
+        uint32_t base = rtwdog[i];
+        if (REG32(base) & (1u << 13)) {                 /* CS.CMD32EN */
+            REG32(base + 0x4u) = 0xD928C520u;           /* CNT: unlock */
+        } else {
+            REG32(base + 0x4u) = 0xC520u;
+            REG32(base + 0x4u) = 0xD928u;
+        }
+        REG32(base + 0x8u) = 0xFFFFu;                   /* TOVAL */
+        REG32(base) = (REG32(base) & ~(1u << 7)) | (1u << 5); /* CS: EN off, UPDATE on */
+    }
+}
+
+/* Forbid everything, then open what is used. Besides catching wild pointers this
+ * stops the M7 from speculatively reading external memory that is not there. */
+static void mpu_init(void)
+{
+#define MPU_REGION(n, base, attr, size_log2)                                      \
+    do {                                                                          \
+        REG32(0xE000ED98) = (n);                                                  \
+        REG32(0xE000ED9C) = (base);                                               \
+        REG32(0xE000EDA0) = (attr) | (((uint32_t)(size_log2) - 1u) << 1) | 1u;     \
+    } while (0)
+#define XN     (1u << 28) /* no execution */
+#define AP_RW  (3u << 24)
+#define AP_RO  (6u << 24)
+#define DEVICE (1u << 16)
+#define NORMAL_NOCACHE (1u << 19)
+#define NORMAL_WT      (1u << 17)
+
+    __asm volatile("dmb");
+    REG32(0xE000ED94) = 0u;                                        /* MPU off */
+    MPU_REGION(0u, 0x00000000u, XN, 32u);                          /* no access */
+    MPU_REGION(1u, 0x20000000u, XN | AP_RW | NORMAL_NOCACHE, 18u); /* DTCM 256 KB */
+    MPU_REGION(2u, 0x30000000u, AP_RO | NORMAL_WT, 24u);           /* flash 16 MB */
+    MPU_REGION(3u, 0x40000000u, XN | AP_RW | DEVICE, 24u);         /* peripherals */
+    for (uint32_t n = 4u; n < 16u; n++) {                          /* unused */
+        REG32(0xE000ED98) = n;
+        REG32(0xE000EDA0) = 0u;
+    }
+    REG32(0xE000ED94) = 7u; /* on, also in fault handlers */
+    __asm volatile("dsb\n isb");
+}
+
+static void icache_on(void)
+{
+    if (REG32(0xE000ED14) & (1u << 17)) { /* CCR.IC: the boot ROM may have done it */
+        return;
+    }
+    __asm volatile("dsb\n isb");
+    REG32(0xE000EF50) = 0u;               /* ICIALLU: invalidate all */
+    __asm volatile("dsb\n isb");
+    REG32(0xE000ED14) |= (1u << 17);
+    __asm volatile("dsb\n isb");
+}
+
+__attribute__((used, noreturn)) static void start_c(void)
+{
+    REG32(0xE000E010) = 0u;           /* SysTick off: the boot ROM may have used it */
+    REG32(0xE000ED88) |= (0xFu << 20); /* CPACR: FPU on */
+    __asm volatile("dsb\n isb");
+
+    watchdogs_off();
+    mpu_init();
+    icache_on();
+
+    uint32_t *src = &_sidata;
+    for (uint32_t *dst = &_sdata; dst < &_edata;)
+        *dst++ = *src++;
+    for (uint32_t *dst = &_sbss; dst < &_ebss;)
+        *dst++ = 0;
+
+    main();
+    for (;;) {
+    }
+}
+
+/* The boot ROM jumps here with its own stack and vector table still active.
+ * Interrupts stay masked until the FreeRTOS scheduler starts. */
+__attribute__((naked, noreturn)) void Reset_Handler(void)
+{
+    __asm volatile(
+        "cpsid i            \n"
+        "ldr r0, =g_vectors \n"
+        "ldr r1, =0xE000ED08\n" /* SCB->VTOR */
+        "str r0, [r1]       \n"
+        "ldr r0, [r0]       \n"
+        "msr msp, r0        \n"
+        "dsb                \n"
+        "isb                \n"
+        "b start_c          \n");
+}
+
+void HardFault_Handler(void)
+{
+    __asm volatile("bkpt #0");
+    for (;;) {
+    }
+}
+
+void Default_Handler(void)
+{
+    for (;;) {
+    }
+}
