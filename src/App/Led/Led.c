@@ -1,12 +1,14 @@
-/* The board's user LED (application layer). */
+/* The board's user LEDs (application layer). */
 #include "Led.h"
 #include "Gpio.h"
 
-#define LED_PIN GPIO_PIN_AD_04
+#define LED_PIN     GPIO_PIN_AD_04 /* green, D6: high = on */
+#define RED_LED_PIN GPIO_PIN_AD_26 /* red, D34: high = on */
 
 void Led_Init(void)
 {
     Gpio_InitOutput(LED_PIN, 0u);
+    Gpio_InitOutput(RED_LED_PIN, 0u); /* unused; the pad's default pull-up lights it */
 }
 
 void Led_Set(uint32_t on)

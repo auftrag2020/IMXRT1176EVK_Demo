@@ -21,6 +21,7 @@ typedef struct {
 
 static const PinCfg s_pin[GPIO_PIN_COUNT] = {
     [GPIO_PIN_AD_04] = { 0x40C64000u, 0x400E811Cu, 0x400E8360u, 0xAu, 3u },
+    [GPIO_PIN_AD_26] = { 0x40C64000u, 0x400E8174u, 0x400E83B8u, 0xAu, 25u },
 };
 
 void Gpio_InitOutput(GpioPin pin, uint32_t level)

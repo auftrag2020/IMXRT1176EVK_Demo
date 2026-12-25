@@ -12,7 +12,8 @@ done, and its `.hil.json` file is how the board proves it.
 - Board: NXP i.MX RT1170 EVK, **MIMXRT1176**, Cortex-M7 core at 24 MHz (crystal, no PLL).
   The Cortex-M4 core is unused.
 - Code runs in place from QSPI flash (`0x30000000`); all data is in DTCM (256 KB).
-- User LED: pad GPIO_AD_04 = GPIO9_IO03, high = on.
+- User LED (green, D6): pad GPIO_AD_04 = GPIO9_IO03, high = on. Red user LED (D34): pad
+  GPIO_AD_26 = GPIO9_IO25, high = on; switched off at start.
 - Toolchain: Arm GNU Toolchain 14.2.Rel1, CMake + Ninja, from `toolchain/`
   (`./scripts/setup_linux.sh`, not in git). On Windows `build.ps1` and `flash.ps1` use the
   installed tools (see README.md); the HIL gate and monitor are Linux only.

@@ -8,6 +8,7 @@
  * to the caller. To use another pad, add it here and to the table in Gpio.c. */
 typedef enum {
     GPIO_PIN_AD_04, /* GPIO9_IO03 */
+    GPIO_PIN_AD_26, /* GPIO9_IO25 */
     GPIO_PIN_COUNT
 } GpioPin;
 
