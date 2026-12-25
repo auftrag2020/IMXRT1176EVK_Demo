@@ -1,0 +1,5 @@
+C:\Users\siwei\Desktop\SWE\NXP\MCUXpressoIDE_11.7.1_9221\evkmimxrt1170_igpio_led_output_cm4\drivers/fsl_clock.h:2178:20:CLOCK_ControlGate	16	static
+C:\Users\siwei\Desktop\SWE\NXP\MCUXpressoIDE_11.7.1_9221\evkmimxrt1170_igpio_led_output_cm4\drivers/fsl_clock.h:2197:20:CLOCK_EnableClock	16	static
+C:\Users\siwei\Desktop\SWE\NXP\MCUXpressoIDE_11.7.1_9221\evkmimxrt1170_igpio_led_output_cm4\drivers/fsl_iomuxc.h:1633:20:IOMUXC_SetPinMux	24	static
+../board/pin_mux.c:33:6:BOARD_InitBootPins	8	static
+../board/pin_mux.c:54:6:BOARD_InitPins	16	static
