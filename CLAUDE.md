@@ -19,6 +19,13 @@ done, and its `.hil.json` file is how the board proves it.
 - Probe: the J-Trace is shared with the STM32 board. **Before flashing, make sure it is on the
   EVK**; ask if you cannot tell. OpenOCD has no support for this chip.
 
+## Reference examples
+
+`example/` holds three NXP SDK demos (MCUXpresso projects), kept **only as design reference**:
+GPIO LED on the CM7, GPIO LED on the CM4, and LVGL on the CM7. Read them to see how NXP sets up
+clocks, pins and drivers. They are not part of our firmware: do not build, edit or include them,
+and do not copy SDK code into `src/`.
+
 ## Commands
 
 | Step | Command |

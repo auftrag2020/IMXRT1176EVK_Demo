@@ -68,6 +68,7 @@ src/McuDrv/                   clock and GPIO drivers (registers)
 src/Os/                       periodic tasks, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
 src/Config/FreeRTOSConfig.h   FreeRTOS configuration
 src/Segger/                   RTT output and printf
+example/                      NXP SDK demos, design reference only, not built
 ```
 
 Every `.c`/`.h` under `src/` is built. Include project headers by bare name
