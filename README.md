@@ -28,6 +28,22 @@ It uses the SEGGER J-Link software if installed (J-Link/J-Trace on the debug hea
 otherwise pyOCD (the board's own USB debugger). OpenOCD, used by the STM32 project, comes
 without support for this chip. The board must be set to boot from its QSPI flash.
 
+## Test on the board
+
+```bash
+./scripts/hil_test.sh -s specs/SPEC-001-led-blink.hil.json -b   # build, flash, capture, check
+./scripts/monitor.sh                                            # watch the printf output
+```
+
+Both need the SEGGER J-Link software and a J-Link/J-Trace on the EVK. Exit codes of the test:
+0 pass, 1 fail, 2 setup error.
+
+## Spec-driven work with Claude
+
+Copy `specs/_TEMPLATE.md` and `specs/_TEMPLATE.hil.json` to `specs/SPEC-NNN-<slug>.*`, fill them
+in, and ask Claude to implement the spec. The rules are in `CLAUDE.md`, the roles in
+`.claude/agents/`, the procedures in `.claude/skills/`.
+
 ## How it boots
 
 The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jumps to

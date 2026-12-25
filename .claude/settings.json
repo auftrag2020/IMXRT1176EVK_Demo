@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./scripts/build.sh -i)",
+      "Bash(./scripts/build.sh -r)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Skill(build-flash)",
+      "Skill(hil-test)",
+      "Skill(rtt-monitor)"
+    ],
+    "ask": [
+      "Bash(git push *)"
+    ],
+    "deny": [
+      "Bash(git push --force *)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard *)",
+      "Edit(src/Os/FreeRTOS-Kernel/**)"
+    ]
+  }
+}
