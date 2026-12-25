@@ -1,0 +1,4 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_console.c:60:6:EwBspConsoleInit	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_console.c:79:6:EwBspConsoleDone	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_console.c:99:6:EwBspConsolePutCharacter	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_console.c:121:15:EwBspConsoleGetCharacter	0	static

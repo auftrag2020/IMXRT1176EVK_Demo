@@ -1,0 +1,6 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:76:5:EwBspDisplayInit	16	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:155:6:EwBspDisplayDone	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:182:5:EwBspDisplayGetUpdateArea	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:209:6:EwBspDisplayWaitForCompletion	8	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:248:6:EwBspDisplayCommitBuffer	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_display.c:271:6:EwBspDisplaySetClut	0	static

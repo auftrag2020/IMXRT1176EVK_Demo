@@ -1,0 +1,4 @@
+../vglite/font/mcufont/decoder/mf_wordwrap.c:133:13:tune_lines	24	static
+../vglite/font/mcufont/decoder/mf_wordwrap.c:79:13:append_word	56	static
+../vglite/font/mcufont/decoder/mf_wordwrap.c:168:6:mf_wordwrap	96	static
+../vglite/font/mcufont/decoder/mf_wordwrap.c:222:6:mf_text_draw_area	96	static

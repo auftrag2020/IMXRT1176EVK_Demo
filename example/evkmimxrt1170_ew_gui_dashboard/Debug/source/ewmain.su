@@ -1,0 +1,4 @@
+../source/ewmain.c:131:5:EwInit	64	static
+../source/ewmain.c:202:6:EwDone	8	static
+../source/ewmain.c:258:5:EwProcess	96	static
+../source/ewmain.c:469:6:EwPrintSystemInfo	16	static

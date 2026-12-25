@@ -1,0 +1,6 @@
+../GeneratedCode/Templates.c:37:6:TemplatesHorizontalValueBar__Init	8	static
+../GeneratedCode/Templates.c:94:6:TemplatesVerticalValueBar__Init	8	static
+../GeneratedCode/Templates.c:50:6:TemplatesHorizontalValueBar__ReInit	0	static
+../GeneratedCode/Templates.c:107:6:TemplatesVerticalValueBar__ReInit	0	static
+../GeneratedCode/Templates.c:57:6:TemplatesHorizontalValueBar__Done	0	static
+../GeneratedCode/Templates.c:114:6:TemplatesVerticalValueBar__Done	0	static

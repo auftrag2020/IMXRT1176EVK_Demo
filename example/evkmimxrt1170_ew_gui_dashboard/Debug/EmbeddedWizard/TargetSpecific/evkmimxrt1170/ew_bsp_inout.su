@@ -1,0 +1,5 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_inout.c:55:6:GPIO13_Combined_0_31_IRQHandler	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_inout.c:90:6:EwBspInOutInitButton	24	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_inout.c:120:6:EwBspInOutInitLed	16	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_inout.c:144:6:EwBspInOutLedOn	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_inout.c:164:6:EwBspInOutLedOff	0	static

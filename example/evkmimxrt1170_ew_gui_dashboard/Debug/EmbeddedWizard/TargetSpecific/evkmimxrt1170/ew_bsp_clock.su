@@ -1,0 +1,8 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:120:6:EwBspClockInit	24	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:151:6:EwBspClockTickIncrement	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:171:15:EwBspClockGetTicks	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:191:15:EwBspClockGetTime	24	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:252:6:EwBspClockSetTime	40	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:342:6:EwBspClockGetCpuLoad	8	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:378:6:EwBspClockCpuLoadSetActive	8	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_clock.c:412:6:EwBspClockCpuLoadSetIdle	4	static

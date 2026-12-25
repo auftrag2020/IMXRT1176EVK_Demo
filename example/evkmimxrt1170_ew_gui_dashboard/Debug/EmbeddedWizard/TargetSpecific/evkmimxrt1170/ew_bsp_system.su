@@ -1,0 +1,2 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_system.c:69:6:EwBspSystemInit	8	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_system.c:95:6:EwBspSystemDone	0	static

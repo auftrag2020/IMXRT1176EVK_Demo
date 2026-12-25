@@ -1,0 +1,5 @@
+../vglite/font/mcufont/decoder/mf_justify.c:77:17:strip_spaces	32	static
+../vglite/font/mcufont/decoder/mf_justify.c:108:13:render_left	56	static
+../vglite/font/mcufont/decoder/mf_justify.c:42:9:mf_get_string_width	40	static
+../vglite/font/mcufont/decoder/mf_justify.c:204:6:mf_render_aligned	64	static
+../vglite/font/mcufont/decoder/mf_justify.c:265:6:mf_render_justified	80	static

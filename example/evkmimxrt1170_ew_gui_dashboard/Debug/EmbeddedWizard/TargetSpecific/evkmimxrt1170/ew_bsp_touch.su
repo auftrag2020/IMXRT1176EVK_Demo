@@ -1,0 +1,5 @@
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_touch.c:104:13:BOARD_PullMIPIPanelTouchResetPin	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_touch.c:116:13:BOARD_ConfigMIPIPanelTouchIntPin	8	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_touch.c:153:6:EwBspTouchInit	24	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_touch.c:191:6:EwBspTouchDone	0	static
+../EmbeddedWizard/TargetSpecific/evkmimxrt1170/ew_bsp_touch.c:215:5:EwBspTouchGetEvents	64	static

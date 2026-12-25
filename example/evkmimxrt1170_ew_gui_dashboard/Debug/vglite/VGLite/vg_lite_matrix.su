@@ -1,0 +1,5 @@
+../vglite/VGLite/vg_lite_matrix.c:49:13:multiply.constprop	56	static
+../vglite/VGLite/vg_lite_matrix.c:35:6:vg_lite_identity	0	static
+../vglite/VGLite/vg_lite_matrix.c:69:6:vg_lite_translate	48	static
+../vglite/VGLite/vg_lite_matrix.c:81:6:vg_lite_scale	48	static
+../vglite/VGLite/vg_lite_matrix.c:93:6:vg_lite_rotate	64	static

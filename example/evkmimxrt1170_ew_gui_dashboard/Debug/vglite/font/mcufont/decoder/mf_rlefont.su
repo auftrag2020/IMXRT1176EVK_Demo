@@ -1,0 +1,5 @@
+../vglite/font/mcufont/decoder/mf_rlefont.c:29:23:find_glyph	8	static
+../vglite/font/mcufont/decoder/mf_rlefont.c:63:13:write_pixels	32	static
+../vglite/font/mcufont/decoder/mf_rlefont.c:182:13:write_ref_codeword	24	static
+../vglite/font/mcufont/decoder/mf_rlefont.c:246:9:mf_rlefont_render_character	56	static
+../vglite/font/mcufont/decoder/mf_rlefont.c:277:9:mf_rlefont_character_width	8	static

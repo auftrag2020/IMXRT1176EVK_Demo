@@ -1,0 +1,7 @@
+../board/display_support.c:261:17:BOARD_DSI_Transfer	0	static
+../board/display_support.c:249:13:BOARD_PullPanelPowerPin	0	static
+../board/display_support.c:237:13:BOARD_PullPanelResetPin	0	static
+../board/display_support.c:435:10:BOARD_InitDisplayInterface	112	static
+../board/display_support.c:474:6:LCDIFv2_IRQHandler	0	static
+../board/display_support.c:485:10:BOARD_VerifyDisplayClockSource	8	static
+../board/display_support.c:509:10:BOARD_PrepareDisplayController	8	static

@@ -1,0 +1,2 @@
+../board/vglite_support.c:49:6:GPU2D_IRQHandler	0	static
+../board/vglite_support.c:75:10:BOARD_PrepareVGLiteController	8	static

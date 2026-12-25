@@ -1,0 +1,9 @@
+../video/fsl_fbdev.c:234:13:FBDEV_BufferSwitchOffCallback	16	static
+../video/fsl_fbdev.c:28:10:FBDEV_Open	24	static
+../video/fsl_fbdev.c:70:10:FBDEV_Close	8	static
+../video/fsl_fbdev.c:91:10:FBDEV_Enable	16	static
+../video/fsl_fbdev.c:125:10:FBDEV_Disable	16	static
+../video/fsl_fbdev.c:152:6:FBDEV_GetFrameBufferInfo	4	static
+../video/fsl_fbdev.c:157:10:FBDEV_SetFrameBufferInfo	24	static
+../video/fsl_fbdev.c:195:7:FBDEV_GetFrameBuffer	16	static
+../video/fsl_fbdev.c:217:10:FBDEV_SetFrameBuffer	16	static

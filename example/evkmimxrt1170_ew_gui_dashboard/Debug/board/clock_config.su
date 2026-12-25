@@ -1,0 +1,4 @@
+../board/clock_config.c:55:6:UpdateSemcClock	4	static
+../board/clock_config.c:281:6:BOARD_BootClockRUN	16	static
+../board/clock_config.c:46:6:BOARD_InitBootClocks	0	static
+../board/clock_config.c:1094:6:BOARD_BootClockRUN_800M	16	static

@@ -1,0 +1,8 @@
+../vglite/font/vg_lite_text.c:97:13:pixel_callback	8	static
+../vglite/font/vg_lite_text.c:129:13:line_callback	32	static
+../vglite/font/vg_lite_text.c:121:16:character_callback	24	static
+../vglite/font/vg_lite_text.c:67:5:init_256pallet_color_table	48	static
+../vglite/font/vg_lite_text.c:151:6:count_lines	0	static
+../vglite/font/vg_lite_text.c:158:17:alloc_font_buffer	16	static
+../vglite/font/vg_lite_text.c:187:6:matrix_multiply	56	static
+../vglite/font/vg_lite_text.c:207:17:vg_lite_draw_text	192	static

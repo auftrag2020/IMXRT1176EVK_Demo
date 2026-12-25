@@ -1,0 +1,5 @@
+../vglite/VGLite/vg_lite_flat.c:132:13:quad_bezier_eval	0	static
+../vglite/VGLite/vg_lite_flat.c:316:13:cubic_bezier_eval	24	static
+../vglite/VGLite/vg_lite_flat.c:194:37:quad_bezier_flatten_params_init.constprop	64	static
+../vglite/VGLite/vg_lite_flat.c:245:1:_flatten_quad_bezier	136	static
+../vglite/VGLite/vg_lite_flat.c:421:1:_flatten_cubic_bezier	264	static

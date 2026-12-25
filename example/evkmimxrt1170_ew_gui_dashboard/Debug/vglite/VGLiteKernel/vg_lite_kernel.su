@@ -1,0 +1,3 @@
+../vglite/VGLiteKernel/vg_lite_kernel.c:60:13:gpu	16	static
+../vglite/VGLiteKernel/vg_lite_kernel.c:620:24:terminate_vglite.isra	16	static
+../vglite/VGLiteKernel/vg_lite_kernel.c:948:17:vg_lite_kernel	64	static

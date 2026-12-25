@@ -1,0 +1,7 @@
+../GeneratedCode/Application.c:119:6:ApplicationApplication__ReInit	8	static
+../GeneratedCode/Application.c:134:6:ApplicationApplication__Done	8	static
+../GeneratedCode/Application.c:195:6:ApplicationApplication_onInactive	0	static
+../GeneratedCode/Application.c:165:9:ApplicationApplication_HandleEvent	24	static
+../GeneratedCode/Application.c:204:6:ApplicationApplication_onFpsSlot	16	static
+../GeneratedCode/Application.c:183:6:ApplicationApplication_Init	72	static
+../GeneratedCode/Application.c:71:6:ApplicationApplication__Init	56	static

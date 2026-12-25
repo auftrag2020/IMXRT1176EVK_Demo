@@ -1,0 +1,3 @@
+../vglite/font/mcufont/decoder/mf_kerning.c:14:13:fit_leftedge	0	static
+../vglite/font/mcufont/decoder/mf_kerning.c:28:13:fit_rightedge	4	static
+../vglite/font/mcufont/decoder/mf_kerning.c:61:8:mf_compute_kerning	80	static
