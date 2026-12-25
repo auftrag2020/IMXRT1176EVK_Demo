@@ -1,5 +1,5 @@
 /* Startup for the i.MX RT1176 Cortex-M7: vector table, watchdogs off, MPU,
- * instruction cache, .data/.bss init, FPU enable. */
+ * caches, .data/.bss init, FPU enable. */
 #include <stdint.h>
 
 #define REG32(addr) (*(volatile uint32_t *)(addr))
@@ -39,28 +39,39 @@ const void *const g_vectors[16 + NUM_IRQS] = {
     [16 ... 16 + NUM_IRQS - 1] = Default_Handler,
 };
 
-/* WDOG1/2 and RTWDOG3/4: nobody feeds them, so switch them off. */
+/* r points to the CS, CNT and TOVAL registers of an RTWDOG. */
+__attribute__((noinline)) static void rtwdog_off(volatile uint32_t *r)
+{
+    if (r[0] & (1u << 13)) {                  /* CS.CMD32EN */
+        r[1] = 0xD928C520u;                   /* CNT: unlock */
+    } else {
+        r[1] = 0xC520u;
+        r[1] = 0xD928u;
+    }
+    r[2] = 0xFFFFu;                           /* TOVAL */
+    r[0] = (r[0] & ~(1u << 7)) | (1u << 5);   /* CS: EN off, UPDATE on */
+}
+
+/* WDOG1/2 and RTWDOG3/4: nobody feeds them, so switch them off.
+ * An RTWDOG accepts the new settings only within 255 bus clocks after the
+ * unlock, less time than a few instruction fetches from the 1-bit flash take.
+ * So the instruction cache must be on, and rtwdog_off() first runs on dummy
+ * registers in RAM, once per unlock variant, to get all of it into the cache. */
 static void watchdogs_off(void)
 {
     static const uint32_t wdog[] = { 0x40030000u, 0x40034000u };
-    static const uint32_t rtwdog[] = { 0x40038000u, 0x40C10000u };
+    volatile uint32_t dummy32[3] = { 1u << 13 };
+    volatile uint32_t dummy16[3] = { 0u };
 
     for (uint32_t i = 0; i < 2u; i++) {
         if (REG16(wdog[i]) & (1u << 2)) {               /* WCR.WDE */
             REG16(wdog[i]) &= (uint16_t)~(1u << 2);
         }
     }
-    for (uint32_t i = 0; i < 2u; i++) {
-        uint32_t base = rtwdog[i];
-        if (REG32(base) & (1u << 13)) {                 /* CS.CMD32EN */
-            REG32(base + 0x4u) = 0xD928C520u;           /* CNT: unlock */
-        } else {
-            REG32(base + 0x4u) = 0xC520u;
-            REG32(base + 0x4u) = 0xD928u;
-        }
-        REG32(base + 0x8u) = 0xFFFFu;                   /* TOVAL */
-        REG32(base) = (REG32(base) & ~(1u << 7)) | (1u << 5); /* CS: EN off, UPDATE on */
-    }
+    rtwdog_off(dummy32);
+    rtwdog_off(dummy16);
+    rtwdog_off(&REG32(0x40038000u));
+    rtwdog_off(&REG32(0x40C10000u));
 }
 
 /* Forbid everything, then open what is used. Besides catching wild pointers this
@@ -106,15 +117,37 @@ static void icache_on(void)
     __asm volatile("dsb\n isb");
 }
 
+/* Data cache. By the MPU regions above it covers the flash only (constants, and the
+ * addresses the compiler stores between the code); DTCM and peripherals bypass it.
+ * Without it each such read takes microseconds on the 1-bit flash, and the 1 ms
+ * task then uses all the CPU time, so that slower tasks never run. */
+static void dcache_on(void)
+{
+    if (REG32(0xE000ED14) & (1u << 16)) { /* CCR.DC: already on */
+        return;
+    }
+    REG32(0xE000ED84) = 0u;               /* CSSELR: L1 data cache */
+    __asm volatile("dsb");
+    for (uint32_t set = 0; set < 256u; set++) { /* 32 KB: 256 sets, 4 ways, 32-byte lines */
+        for (uint32_t way = 0; way < 4u; way++) {
+            REG32(0xE000EF60) = (way << 30) | (set << 5); /* DCISW: invalidate */
+        }
+    }
+    __asm volatile("dsb");
+    REG32(0xE000ED14) |= (1u << 16);
+    __asm volatile("dsb\n isb");
+}
+
 __attribute__((used, noreturn)) static void start_c(void)
 {
     REG32(0xE000E010) = 0u;           /* SysTick off: the boot ROM may have used it */
     REG32(0xE000ED88) |= (0xFu << 20); /* CPACR: FPU on */
     __asm volatile("dsb\n isb");
 
+    icache_on(); /* before watchdogs_off(), which needs it */
     watchdogs_off();
     mpu_init();
-    icache_on();
+    dcache_on(); /* after mpu_init(), which sets what is cached */
 
     uint32_t *src = &_sidata;
     for (uint32_t *dst = &_sdata; dst < &_edata;)

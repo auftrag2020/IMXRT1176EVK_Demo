@@ -43,6 +43,7 @@ if (-not $cpuid) {
 if ($cpuid -notmatch 'C27.$') { Fail "The probe is not on the EVK (CPUID $cpuid is no Cortex-M7). Nothing was written." }
 
 Write-Host "Flashing build\$Preset\imxrt1176_blinky.hex to the EVK" -ForegroundColor Cyan
-Invoke-JLink "r", "h", "loadfile `"$hex`"", "r", "g"
+Invoke-JLink "r", "h", "loadfile `"$hex`"", "r", "g" |
+    Tee-Object -FilePath (Join-Path $root "build\flash.log")
 if ($LASTEXITCODE -ne 0) { Fail "Flashing failed (J-Link exit code $LASTEXITCODE)." }
 Write-Host "Flashed, and the board was reset" -ForegroundColor Green

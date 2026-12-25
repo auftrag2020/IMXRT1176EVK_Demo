@@ -48,7 +48,8 @@ If Windows says that running scripts is disabled, allow local scripts for your u
 Needs a J-Link/J-Trace on the EVK's debug header and the SEGGER J-Link software in
 `C:\Program Files\SEGGER\`. The script stops without writing if
 the probe is on the STM32 board. Flashing overwrites the program that is in the EVK's flash.
-Testing on the board (HIL gate, monitor) has Linux scripts only for now.
+If the firmware does not run, `.\scripts\check.ps1` shows the state of the board without
+changing it. Testing on the board (HIL gate, monitor) has Linux scripts only for now.
 
 ## Flash (Linux)
 
