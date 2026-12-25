@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1290" width="1000" height="1290" font-family="Arial, Helvetica, 'Liberation Sans', 'DejaVu Sans', sans-serif" role="img" aria-label="Boot sequence of the i.MX RT1176 LED blink">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#495057"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="30" y="44" font-size="25" font-weight="bold" fill="#212529">How the RT1176 starts the LED blink from flash</text>
+<text x="30" y="70" font-size="14.5" fill="#495057">i.MX RT1176 EVK, Cortex-M7. Every power-up goes from top to bottom.</text>
+<rect x="30" y="96" width="630" height="128" rx="12" fill="#f1f3f5"/>
+<text x="60" y="124" font-size="17" font-weight="bold" fill="#5c636a">Hardware</text>
+<rect x="60" y="140" width="570" height="66" rx="8" fill="#ffffff" stroke="#5c636a" stroke-width="1.5"/>
+<circle cx="90" cy="173.0" r="16" fill="#5c636a"/><text x="90" y="178.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">1</text>
+<text x="120" y="168" font-size="17" font-weight="bold" fill="#212529">Power on, reset released</text>
+<text x="120" y="190" font-size="13.5" fill="#495057">The Cortex-M7 starts. The Cortex-M4 stays off.</text>
+<rect x="30" y="250" width="630" height="496" rx="12" fill="#e7f1fb"/>
+<text x="60" y="278" font-size="17" font-weight="bold" fill="#1c6fb8">Boot ROM (made by NXP, fixed in the chip)</text>
+<rect x="60" y="294" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
+<circle cx="90" cy="327.0" r="16" fill="#1c6fb8"/><text x="90" y="332.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">2</text>
+<text x="120" y="322" font-size="17" font-weight="bold" fill="#212529">Read the boot mode</text>
+<text x="120" y="344" font-size="13.5" fill="#495057">Set by switch SW1 on the EVK. Internal boot is our case.</text>
+<rect x="60" y="386" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
+<circle cx="90" cy="419.0" r="16" fill="#1c6fb8"/><text x="90" y="424.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">3</text>
+<text x="120" y="414" font-size="17" font-weight="bold" fill="#212529">Read the FCB from flash, slowly</text>
+<text x="120" y="436" font-size="13.5" fill="#495057">0x30000400: describes the flash chip (wires, speed, SPI commands)</text>
+<rect x="60" y="478" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
+<circle cx="90" cy="511.0" r="16" fill="#1c6fb8"/><text x="90" y="516.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">4</text>
+<text x="120" y="506" font-size="17" font-weight="bold" fill="#212529">Set up FlexSPI with the FCB settings</text>
+<text x="120" y="528" font-size="13.5" fill="#495057">The flash is now readable like memory at 0x30000000</text>
+<rect x="60" y="570" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
+<circle cx="90" cy="603.0" r="16" fill="#1c6fb8"/><text x="90" y="608.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">5</text>
+<text x="120" y="598" font-size="17" font-weight="bold" fill="#212529">Read and check the IVT and boot data</text>
+<text x="120" y="620" font-size="13.5" fill="#495057">0x30001000: where the program starts, and how big the image is</text>
+<rect x="60" y="662" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
+<circle cx="90" cy="695.0" r="16" fill="#1c6fb8"/><text x="90" y="700.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
+<text x="120" y="690" font-size="17" font-weight="bold" fill="#212529">Jump to the entry address in the IVT</text>
+<text x="120" y="712" font-size="13.5" fill="#495057">The address of our Reset_Handler</text>
+<rect x="30" y="772" width="630" height="404" rx="12" fill="#e6f6ec"/>
+<text x="60" y="800" font-size="17" font-weight="bold" fill="#2b8a3e">Our code (stored in flash, runs from there)</text>
+<rect x="60" y="816" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+<circle cx="90" cy="849.0" r="16" fill="#2b8a3e"/><text x="90" y="854.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
+<text x="120" y="844" font-size="17" font-weight="bold" fill="#212529">Reset_Handler</text>
+<text x="120" y="866" font-size="13.5" fill="#495057">Interrupts off, vector table at 0x30002000, stack pointer</text>
+<rect x="60" y="908" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+<circle cx="90" cy="941.0" r="16" fill="#2b8a3e"/><text x="90" y="946.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
+<text x="120" y="936" font-size="17" font-weight="bold" fill="#212529">start_c</text>
+<text x="120" y="958" font-size="13.5" fill="#495057">FPU on, watchdogs off, memory protection, instruction cache, .data and .bss</text>
+<rect x="60" y="1000" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+<circle cx="90" cy="1033.0" r="16" fill="#2b8a3e"/><text x="90" y="1038.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
+<text x="120" y="1028" font-size="17" font-weight="bold" fill="#212529">main()</text>
+<text x="120" y="1050" font-size="13.5" fill="#495057">24 MHz clock, RTT output, LED pin, create the tasks</text>
+<rect x="60" y="1092" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
+<circle cx="90" cy="1125.0" r="16" fill="#2b8a3e"/><text x="90" y="1130.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
+<text x="120" y="1120" font-size="17" font-weight="bold" fill="#212529">FreeRTOS scheduler starts</text>
+<text x="120" y="1142" font-size="13.5" fill="#495057">The 1 s task toggles the LED</text>
+<path d="M570 206V292" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 360V384" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 452V476" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 544V568" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 636V660" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 728V814" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 882V906" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 974V998" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M570 1066V1090" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<rect x="745" y="402" width="225" height="120" rx="8" fill="#fff4e6" stroke="#d9480f" stroke-width="1.5"/>
+<text x="857.5" y="432" font-size="17" font-weight="bold" fill="#d9480f" text-anchor="middle">Serial downloader</text>
+<text x="857.5" y="454" font-size="13.5"  fill="#495057" text-anchor="middle">Boot ROM waits for a</text>
+<text x="857.5" y="476" font-size="13.5"  fill="#495057" text-anchor="middle">PC on USB or UART.</text>
+<text x="857.5" y="498" font-size="13.5"  fill="#495057" text-anchor="middle">Our code does not run.</text>
+<path d="M630 327.0H857.5V400" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/><path d="M630 603.0H857.5V524" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<text x="666" y="318.0" font-size="13" fill="#495057">SW1 = serial downloader</text>
+<text x="666" y="623.0" font-size="13" fill="#495057">no valid image</text>
+<text x="30" y="1216" font-size="13.5" fill="#495057">Booting only reads the flash. Flashing is a separate step, done from the PC.</text>
+<text x="30" y="1238" font-size="13.5" fill="#495057">FCB = flash configuration block. IVT = image vector table. FlexSPI = the link between the chip and its flash.</text>
+<text x="30" y="1260" font-size="13.5" fill="#495057">SW1 on the EVK, switches 1 to 4: off off on off = internal boot, off off off on = serial downloader.</text>
+</svg>

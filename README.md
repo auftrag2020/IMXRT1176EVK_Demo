@@ -78,6 +78,8 @@ in, and ask Claude to implement the spec. The rules are in `CLAUDE.md`, the role
 
 ## How it boots
 
+![Boot sequence](docs/boot-sequence.svg)
+
 The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jumps to
 `Reset_Handler`:
 
@@ -100,6 +102,7 @@ src/McuDrv/                   clock and GPIO drivers (registers)
 src/Os/                       periodic tasks, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
 src/Config/FreeRTOSConfig.h   FreeRTOS configuration
 src/Segger/                   RTT output and printf
+docs/                         diagrams (boot sequence as SVG and PNG)
 example/                      NXP SDK demos, design reference only, not built
 ```
 
