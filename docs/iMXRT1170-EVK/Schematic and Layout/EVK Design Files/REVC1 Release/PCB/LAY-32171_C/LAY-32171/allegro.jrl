@@ -1,0 +1,25 @@
+\t (00:00:05) allegro 17.2 S048 Windows SPB 64-bit Edition
+\t (00:00:05)     Journal start - Mon Sep 28 15:12:46 2020
+\t (00:00:05)         Host=NXL53302 User=nxa13423 Pid=18524 CPUs=4
+\t (00:00:05) CmdLine= C:\Cadence\SPB_17.2\tools\bin\allegro.exe
+\t (00:00:05) 
+   (00:00:05) Loading axlcore.cxt 
+   (00:00:09) Updating EventRegister application. Please wait...
+   (00:00:09) Copied new EventRegister file to local env successfully
+\t (00:00:58) Starting new design...
+\i (00:01:00) trapsize 29310
+\i (00:01:01) generaledit 
+\i (00:01:03) open 
+\i (00:01:33) fillin "C:/i.MX6RT/RT1170/MIMXRT1160-EVK/LAYOUT/LAY-47813_A-TP-MIC.brd"
+\i (00:01:33) cd "C:/i.MX6RT/RT1170/MIMXRT1160-EVK/LAYOUT"
+\i (00:01:33) trapsize 1065
+\i (00:01:33) QtSignal SPBFoldDockArea FoldAreaTabWidget currentChanged unnamed
+\t (00:01:33) Opening existing design...
+\w (00:01:34) WARNING(SPMHDB-212): Design feature(s) are disabled because selected product and option(s) do not
+match design capability required: Maximum Crosstalk, Maximum Peak Crosstalk. . Either select required product and
+option(s) in Product Choices or click Update to Tier in File Properties to
+suppress the message. See Allegro PCB Design Solutions datasheet on
+www.cadence.com for mapping of products and options to design features.
+\i (00:01:36) fillin confirm
+\i (00:01:36) trapsize 3153
+\t (00:01:36)     Journal end - Mon Sep 28 15:14:17 2020

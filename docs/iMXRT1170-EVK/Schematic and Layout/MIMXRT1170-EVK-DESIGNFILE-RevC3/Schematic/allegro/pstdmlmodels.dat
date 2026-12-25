@@ -1,0 +1,75 @@
+("allegro\\pstdmlmodels.dat" 
+ (PackagedDevice 
+  ("DEFAULT_CAPACITOR_4.7e+06pF_2_1" 
+   (ESpice ".subckt DEFAULT_CAPACITOR_4.7e+06pF_2_1 1 2
+C1 1 2 4.7e-006
+.ends DEFAULT_CAPACITOR_4.7e+06pF_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  ("DEFAULT_RESISTOR_0.001OHM_2_1" 
+   (ESpice ".subckt DEFAULT_RESISTOR_0.001OHM_2_1 1 2
+R1 1 2 0.001
+.ends DEFAULT_RESISTOR_0.001OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_15000OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_15000OHM_2_1 1 2
+R1 1 2 15000
+.ends DEFAULT_RESISTOR_15000OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_180000OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_180000OHM_2_1 1 2
+R1 1 2 180000
+.ends DEFAULT_RESISTOR_180000OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_2490OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_2490OHM_2_1 1 2
+R1 1 2 2490
+.ends DEFAULT_RESISTOR_2490OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  ("DEFAULT_RESISTOR_33.000000OHM_2_1" 
+   (ESpice ".subckt DEFAULT_RESISTOR_33.000000OHM_2_1 1 2
+R1 1 2 33
+.ends DEFAULT_RESISTOR_33.000000OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_47000OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_47000OHM_2_1 1 2
+R1 1 2 47000
+.ends DEFAULT_RESISTOR_47000OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_4700OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_4700OHM_2_1 1 2
+R1 1 2 4700
+.ends DEFAULT_RESISTOR_4700OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) 
+  (DEFAULT_RESISTOR_68000OHM_2_1 
+   (ESpice ".subckt DEFAULT_RESISTOR_68000OHM_2_1 1 2
+R1 1 2 68000
+.ends DEFAULT_RESISTOR_68000OHM_2_1
+" ) 
+   (PinConnections 
+    (1 2 ) 
+    (2 1 ) ) ) ) 
+ (LibraryVersion 136.2 ) ) 
