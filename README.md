@@ -18,7 +18,39 @@ over RTT (`blink N @ T ms, LED=1`). The core runs from the 24 MHz crystal.
 
 Output: `build/debug/imxrt1176_blinky.elf`, `.hex`, `.map`.
 
-## Flash
+## Build (Windows)
+
+```powershell
+.\scripts\build.ps1          # incremental build
+.\scripts\build.ps1 -r       # full rebuild; -Preset release for the release build
+```
+
+The script finds the tools itself, no `PATH` setup needed. Install them once:
+
+| Tool | Version | Found in |
+|------|---------|----------|
+| Arm GNU Toolchain (arm-none-eabi) | 14.2.Rel1 | `C:\Program Files (x86)\Arm GNU Toolchain arm-none-eabi\` |
+| CMake | 3.29 or newer | Visual Studio ("C++ CMake tools for Windows"), or `C:\Program Files\CMake\` |
+| Ninja | any recent | Visual Studio (same component) |
+
+Tools already on `PATH` are used first, and `ARM_GCC_ROOT` can name another compiler folder.
+The output is the same as on Linux.
+
+If Windows says that running scripts is disabled, allow local scripts for your user once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+## Flash (Windows)
+
+```powershell
+.\scripts\flash.ps1          # or .\scripts\build.ps1 -i -f to build and flash
+```
+
+Needs a J-Link/J-Trace on the EVK's debug header and the SEGGER J-Link software in
+`C:\Program Files\SEGGER\`. The script stops without writing if
+the probe is on the STM32 board. Flashing overwrites the program that is in the EVK's flash.
+Testing on the board (HIL gate, monitor) has Linux scripts only for now.
+
+## Flash (Linux)
 
 ```bash
 ./scripts/flash.sh           # or ./scripts/build.sh -i -f
@@ -28,7 +60,7 @@ It uses the SEGGER J-Link software if installed (J-Link/J-Trace on the debug hea
 otherwise pyOCD (the board's own USB debugger). OpenOCD, used by the STM32 project, comes
 without support for this chip. The board must be set to boot from its QSPI flash.
 
-## Test on the board
+## Test on the board (Linux)
 
 ```bash
 ./scripts/hil_test.sh -s specs/SPEC-001-led-blink.hil.json -b   # build, flash, capture, check

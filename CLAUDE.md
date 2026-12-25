@@ -14,7 +14,8 @@ done, and its `.hil.json` file is how the board proves it.
 - Code runs in place from QSPI flash (`0x30000000`); all data is in DTCM (256 KB).
 - User LED: pad GPIO_AD_04 = GPIO9_IO03, high = on.
 - Toolchain: Arm GNU Toolchain 14.2.Rel1, CMake + Ninja, from `toolchain/`
-  (`./scripts/setup_linux.sh`, not in git). Linux only for now.
+  (`./scripts/setup_linux.sh`, not in git). On Windows `build.ps1` and `flash.ps1` use the
+  installed tools (see README.md); the HIL gate and monitor are Linux only.
 - OS: FreeRTOS V11.3.3 in `src/Os/FreeRTOS-Kernel` (third-party, do not edit).
 - Probe: the J-Trace is shared with the STM32 board. **Before flashing, make sure it is on the
   EVK**; ask if you cannot tell. OpenOCD has no support for this chip.
@@ -31,7 +32,9 @@ and do not copy SDK code into `src/`.
 | Step | Command |
 |------|---------|
 | Build | `./scripts/build.sh -i` (incremental) or `-r` (rebuild) |
+| Build on Windows | `.\scripts\build.ps1 -i` or `-r` |
 | Flash + run | `./scripts/flash.sh` |
+| Flash + run on Windows | `.\scripts\flash.ps1`, or `.\scripts\build.ps1 -i -f` |
 | HIL gate | `./scripts/hil_test.sh -s specs/<spec>.hil.json [-b] [-n]`: exit 0 PASS, 1 FAIL, 2 setup error |
 | Watch output (human) | `./scripts/monitor.sh` |
 
