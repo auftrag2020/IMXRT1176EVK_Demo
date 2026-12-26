@@ -33,7 +33,7 @@ cores. The system designer decides in one place which core runs which task.
 - RTT: `overruns` lists every task with a period, by its name in the table:
   `overruns 1ms=<a> 10ms=<b> 100ms=<c> 1s=<d> Blink=<e>`.
 - RTT: `no blink for <n> s` replaces `CM4: no blink for <n> s` (SPEC-004 R5).
-- `linker/MIMXRT1176.ld` replaces the two linker scripts. The boot header keeps its content; only the
+- `linker/MIMXRT1176.ld` replaces the two linker scripts. It includes one part per memory and core. The boot header keeps its content; only the
   name of the reset handler changes.
 
 ## Constraints

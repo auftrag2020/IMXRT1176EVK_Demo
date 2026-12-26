@@ -150,7 +150,7 @@ the variables of App and drivers, which both cores can reach, at `0x20260000` (1
 ## Layout
 
 ```
-linker/                       memory map of both cores
+linker/                       MIMXRT1176.ld and its parts: memory map, flash, each core's RAM, shared RAM, SDRAM
 src/Startup/                  boot header; per core: vectors and start-up (cm7_startup.c, cm4_startup.c)
 src/cm7_main.c, cm4_main.c    per core: init, create tasks, start scheduler
 src/App/                      App_Task1ms/10ms/100ms/1s and App_Blink, user LED, camera view (Camera/), GUI demo (Gui/)

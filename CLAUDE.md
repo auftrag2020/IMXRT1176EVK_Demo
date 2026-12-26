@@ -74,7 +74,7 @@ A HIL exit code 2 (no probe, no power) is an environment problem: report it, nev
   and priorities (`src/Config/SystemConfig.c`) only if a spec says so.
 - The MPU forbids all memory except DTCM, flash, SDRAM, the M4's and the shared memory (`0x20200000`, 1 MB) and
   `0x40000000..0x40FFFFFF`. To use other memory, add a region in `src/Startup/cm7_startup.c`.
-- Changing `src/Startup/boot_header.c` or the linker script can stop the board from booting:
+- Changing `src/Startup/boot_header.c` or the linker scripts (`linker/`) can stop the board from booting:
   only do it when a spec asks for it.
 - Builds must have **0 warnings** (`-Wall -Wextra`).
 - An RTT line the HIL gate parses is an interface: its format is defined in the spec.

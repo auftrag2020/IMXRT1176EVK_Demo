@@ -7,7 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(MCU_FLAGS -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard)
 set(CM4_FLAGS -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
-set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176.ld)
+set(LINKER_DIR ${CMAKE_SOURCE_DIR}/linker) # MIMXRT1176.ld includes the other files there
 
 # Every .c/.h under src/ is part of the build. The list is re-scanned at each
 # configure; scripts/build.sh configures before every build, so adding or
@@ -157,14 +157,15 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${EMWIN_DIR}/lib/libemWin_M7.a)
 
 target_link_options(${PROJECT_NAME} PRIVATE
     ${MCU_FLAGS}
-    -T${LINKER_SCRIPT}
+    -L${LINKER_DIR} -T${LINKER_DIR}/MIMXRT1176.ld
     -nostartfiles
     --specs=nano.specs --specs=nosys.specs
     -Wl,--gc-sections
     -Wl,-Map=${PROJECT_NAME}.map,--cref
     -Wl,--print-memory-usage
 )
-set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${LINKER_SCRIPT})
+file(GLOB LINKER_SCRIPTS ${LINKER_DIR}/*.ld)
+set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${LINKER_SCRIPTS})
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} "-DOBJECTS=$<JOIN:$<TARGET_OBJECTS:for_cm4>,@>"
