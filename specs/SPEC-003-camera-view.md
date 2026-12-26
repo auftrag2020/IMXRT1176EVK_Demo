@@ -2,7 +2,7 @@
 
 | Field    | Value |
 |----------|-------|
-| Status   | Implemented; not yet verified on the board |
+| Status   | Live picture confirmed on the board by Siwei; HIL gate not run |
 | Owner    | Siwei |
 | Depends  | SPEC-001, SPEC-002 |
 | HIL file | `specs/SPEC-003-camera-view.hil.json` |
@@ -22,8 +22,9 @@ Show the picture of the OV5640 camera on J2 live on the display on J48, as NXP's
 - **R4** Without a picture the display shall be red (no OV5640 found), yellow (no picture for
   1 s) or blue (setup error), and the LED shall keep blinking.
 - **R5** Start-up shall print `CAM: start`, `CAM: display ready, <w> x <h>`, then
-  `CAM: OV5640 found` or the error, then once `CAM: <n> pictures in <t> ms`.
+  `CAM: OV5640 found` or the error, then once `CAM: <n> pictures in <t> ms, display underruns in <m>`.
 - **R6** GPIO_AD_26 (red LED and camera power-down) shall be low while the camera runs.
+- **R7** Lamps on 50 Hz or 60 Hz mains (`CAMERA_MAINS_HZ`) shall not make the picture flicker.
 
 ## Constraints
 

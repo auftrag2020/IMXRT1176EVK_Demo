@@ -1,6 +1,7 @@
 #ifndef DISPLAY_H
 #define DISPLAY_H
 
+#include <stdbool.h>
 #include <stdint.h>
 #include "display_support.h"
 
@@ -21,5 +22,9 @@ void Display_On(const void *frame);
 
 /* Show another frame. Returns once it is visible and the old one can be redrawn. */
 void Display_Show(const void *frame);
+
+/* True if the display ran out of pixels since the last call, because the memory was too
+ * busy to deliver them in time. That shows as a short flash or shifted lines. */
+bool Display_Underrun(void);
 
 #endif /* DISPLAY_H */

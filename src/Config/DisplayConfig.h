@@ -18,4 +18,8 @@
  * 90 or 270; if it is upside down, use the other one. */
 #define CAMERA_ROTATION 90
 
+/* Mains frequency, 50 (Europe) or 60 Hz (USA). Many lamps flicker at twice this rate;
+ * the camera exposes for whole flicker periods, so that the picture does not. */
+#define CAMERA_MAINS_HZ 50
+
 #endif /* DISPLAY_CONFIG_H */

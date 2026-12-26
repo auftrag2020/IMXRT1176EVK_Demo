@@ -47,20 +47,29 @@ static void show_color(uint16_t color)
     show_back();
 }
 
+/* Once, soon after the start: picture rate, and pictures during which the display ran
+ * out of pixels. */
 static void print_rate(void)
 {
     static uint32_t count;
+    static uint32_t underruns;
     static TickType_t start;
+    bool underrun = Display_Underrun();
 
+    if (count > RATE_FRAMES) {
+        return;
+    }
     if (count == 0u) {
         start = xTaskGetTickCount();
-    } else if (count == RATE_FRAMES) {
+    } else if (underrun) {
+        underruns++;
+    }
+    if (count == RATE_FRAMES) {
         uint32_t ms = (uint32_t)(xTaskGetTickCount() - start) * portTICK_PERIOD_MS;
-        printf("CAM: %lu pictures in %lu ms\r\n", (unsigned long)RATE_FRAMES, (unsigned long)ms);
+        printf("CAM: %lu pictures in %lu ms, display underruns in %lu\r\n",
+               (unsigned long)RATE_FRAMES, (unsigned long)ms, (unsigned long)underruns);
     }
-    if (count <= RATE_FRAMES) {
-        count++;
-    }
+    count++;
 }
 
 void CameraView_Init(void)

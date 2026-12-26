@@ -1,9 +1,9 @@
 /* Display driver, on top of NXP's LCDIFv2 and MIPI DSI drivers. */
 #include "Display.h"
-#include <stdbool.h>
 #include <stddef.h>
 #include "FreeRTOS.h"
 #include "task.h"
+#include "fsl_lcdifv2.h"
 #include "fsl_soc_src.h"
 #include "pin_mux.h"
 
@@ -59,4 +59,15 @@ void Display_Show(const void *frame)
     while (s_frame_pending) {
         vTaskDelay(1);
     }
+}
+
+/* The controller has two sets of status flags. NXP's interrupt handler uses and clears
+ * set 0, so read set 1, whose interrupts stay off. */
+bool Display_Underrun(void)
+{
+    if ((LCDIFV2_GetInterruptStatus(LCDIFV2, 1u) & LCDIFV2_INT_STATUS_UNDERRUN_MASK) == 0u) {
+        return false;
+    }
+    LCDIFV2_ClearInterruptStatus(LCDIFV2, 1u, LCDIFV2_INT_STATUS_UNDERRUN_MASK);
+    return true;
 }

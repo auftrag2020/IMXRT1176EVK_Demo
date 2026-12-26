@@ -12,7 +12,8 @@ over RTT (`blink N @ T ms, LED=1`). The core runs at 996 MHz.
 
 The display shows the live picture of the OV5640 camera on J2 (1280 x 720, 30 pictures per
 second). `CAMERA_ROTATION` in `src/Config/DisplayConfig.h` turns it the other way round if it is
-upside down. Instead of a picture the display can show one colour:
+upside down, and `CAMERA_MAINS_HZ` (50 or 60) keeps lamps from making the picture flicker.
+Instead of a picture the display can show one colour:
 
 | Colour | Meaning |
 |--------|---------|

@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "board.h"
+#include "DisplayConfig.h"
 #include "fsl_camera.h"
 #include "fsl_camera_device.h"
 #include "fsl_camera_receiver.h"
@@ -23,6 +24,15 @@
 #define OV5640_I2C_ADDR 0x3Cu
 #define OV5640_REG_ID   0x300Au /* two bytes */
 #define OV5640_ID       0x5640u
+
+/* Exposure time in steps of one flicker period of the lamps (1/100 s at 50 Hz mains).
+ * NXP's driver leaves this off. Registers as in Linux's drivers/media/i2c/ov5640.c. */
+#if CAMERA_MAINS_HZ != 50 && CAMERA_MAINS_HZ != 60
+#error "CAMERA_MAINS_HZ must be 50 or 60 (DisplayConfig.h)"
+#endif
+#define LINES_PER_FRAME  740u /* with blanking, from the 720p table in fsl_ov5640.c */
+#define LINES_PER_PERIOD (LINES_PER_FRAME * FRAMES_PER_SECOND / (2u * CAMERA_MAINS_HZ))
+#define PERIODS_MAX      ((LINES_PER_FRAME - 4u) / LINES_PER_PERIOD)
 
 #define CSI_IRQ_PRIORITY 3u /* as the display's; the handler makes no FreeRTOS calls */
 
@@ -101,6 +111,36 @@ static void init_i2c(void)
     CLOCK_SetRootClock(BOARD_CAMERA_I2C_CLOCK_ROOT, &clock);
     LPI2C_MasterGetDefaultConfig(&i2c);
     LPI2C_MasterInit(BOARD_CAMERA_I2C_BASEADDR, &i2c, CLOCK_GetRootClockFreq(BOARD_CAMERA_I2C_CLOCK_ROOT));
+}
+
+static status_t init_flicker_filter(void)
+{
+    const struct {
+        uint16_t reg;
+        uint8_t value;
+    } table[] = {
+#if CAMERA_MAINS_HZ == 50
+        { 0x3A08u, (uint8_t)(LINES_PER_PERIOD >> 8) }, /* step for 50 Hz */
+        { 0x3A09u, (uint8_t)LINES_PER_PERIOD },
+        { 0x3A0Eu, PERIODS_MAX },
+        { 0x3C00u, 0x04u }, /* 50 Hz */
+#else
+        { 0x3A0Au, (uint8_t)(LINES_PER_PERIOD >> 8) }, /* step for 60 Hz */
+        { 0x3A0Bu, (uint8_t)LINES_PER_PERIOD },
+        { 0x3A0Du, PERIODS_MAX },
+        { 0x3C00u, 0x00u }, /* 60 Hz */
+#endif
+        { 0x3C01u, 0x80u }, /* use that setting, no automatic detection */
+        { 0x3A00u, 0x78u }, /* NXP's 0x58, plus bit 5: filter on */
+    };
+
+    for (uint32_t i = 0; i < sizeof table / sizeof table[0]; i++) {
+        status_t status = i2c_send(OV5640_I2C_ADDR, table[i].reg, 2u, &table[i].value, 1u);
+        if (status != kStatus_Success) {
+            return status;
+        }
+    }
+    return kStatus_Success;
 }
 
 /* ---- Receiver: MIPI CSI-2 -> CSI -> SDRAM -------------------------------- */
@@ -192,7 +232,8 @@ CameraStatus Camera_Init(void)
     if ((((uint32_t)id[0] << 8) | id[1]) != OV5640_ID) {
         return CAMERA_WRONG_CHIP;
     }
-    if (CAMERA_DEVICE_Start(&s_device) != kStatus_Success) {
+    if (init_flicker_filter() != kStatus_Success ||
+        CAMERA_DEVICE_Start(&s_device) != kStatus_Success) {
         return CAMERA_NO_ANSWER;
     }
 
