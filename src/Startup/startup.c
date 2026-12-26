@@ -19,8 +19,10 @@ void SVC_Handler(void)        __attribute__((weak, alias("Default_Handler")));
 void DebugMon_Handler(void)   __attribute__((weak, alias("Default_Handler")));
 void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));
 void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
+void eLCDIF_IRQHandler(void)  __attribute__((weak, alias("Default_Handler")));
+void LCDIFv2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
 
-/* 16 core vectors + 218 i.MX RT1176 IRQs, all IRQs to Default_Handler. */
+/* 16 core vectors + 218 i.MX RT1176 IRQs. Unused IRQs go to Default_Handler. */
 #define NUM_IRQS 218
 
 __attribute__((section(".isr_vector"), used))
@@ -36,7 +38,10 @@ const void *const g_vectors[16 + NUM_IRQS] = {
     [12] = DebugMon_Handler,
     [14] = PendSV_Handler,
     [15] = SysTick_Handler,
-    [16 ... 16 + NUM_IRQS - 1] = Default_Handler,
+    [16 ... 16 + 53] = Default_Handler,
+    [16 + 54] = eLCDIF_IRQHandler,  /* display, whichever controller is used */
+    [16 + 55] = LCDIFv2_IRQHandler,
+    [16 + 56 ... 16 + NUM_IRQS - 1] = Default_Handler,
 };
 
 /* r points to the CS, CNT and TOVAL registers of an RTWDOG. */
@@ -54,7 +59,7 @@ __attribute__((noinline)) static void rtwdog_off(volatile uint32_t *r)
 
 /* WDOG1/2 and RTWDOG3/4: nobody feeds them, so switch them off.
  * An RTWDOG accepts the new settings only within 255 bus clocks after the
- * unlock, less time than a few instruction fetches from the 1-bit flash take.
+ * unlock, less time than a few instruction fetches from the flash may take.
  * So the instruction cache must be on, and rtwdog_off() first runs on dummy
  * registers in RAM, once per unlock variant, to get all of it into the cache. */
 static void watchdogs_off(void)
@@ -97,7 +102,8 @@ static void mpu_init(void)
     MPU_REGION(1u, 0x20000000u, XN | AP_RW | NORMAL_NOCACHE, 18u); /* DTCM 256 KB */
     MPU_REGION(2u, 0x30000000u, AP_RO | NORMAL_WT, 24u);           /* flash 16 MB */
     MPU_REGION(3u, 0x40000000u, XN | AP_RW | DEVICE, 24u);         /* peripherals */
-    for (uint32_t n = 4u; n < 16u; n++) {                          /* unused */
+    MPU_REGION(4u, 0x80000000u, XN | AP_RW | NORMAL_NOCACHE, 26u); /* SDRAM 64 MB */
+    for (uint32_t n = 5u; n < 16u; n++) {                          /* unused */
         REG32(0xE000ED98) = n;
         REG32(0xE000EDA0) = 0u;
     }
@@ -118,9 +124,9 @@ static void icache_on(void)
 }
 
 /* Data cache. By the MPU regions above it covers the flash only (constants, and the
- * addresses the compiler stores between the code); DTCM and peripherals bypass it.
- * Without it each such read takes microseconds on the 1-bit flash, and the 1 ms
- * task then uses all the CPU time, so that slower tasks never run. */
+ * addresses the compiler stores between the code); DTCM, SDRAM (frame buffers) and
+ * peripherals bypass it. Without it such reads are so slow that the 1 ms task can use
+ * all the CPU time, and slower tasks never run. */
 static void dcache_on(void)
 {
     if (REG32(0xE000ED14) & (1u << 16)) { /* CCR.DC: already on */

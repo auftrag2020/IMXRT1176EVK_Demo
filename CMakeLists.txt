@@ -19,21 +19,32 @@ file(GLOB_RECURSE APP_SOURCES
 
 # Every folder that holds a header is an include path, and only those: headers
 # are always included by bare name (#include "Led.h"), never with a folder.
+# Third-party headers (NXP drivers, emWin) go in as system headers: no warnings.
+set(NXP_DIR ${CMAKE_SOURCE_DIR}/src/McuDrv/Nxp)
+set(EMWIN_DIR ${CMAKE_SOURCE_DIR}/src/Segger/emWin)
 set(APP_INCLUDE_DIRS "")
+set(VENDOR_INCLUDE_DIRS "")
 foreach(src IN LISTS APP_SOURCES)
     if(src MATCHES "\\.h$")
         get_filename_component(dir ${src} DIRECTORY)
-        list(APPEND APP_INCLUDE_DIRS ${dir})
+        string(FIND "${dir}/" "${NXP_DIR}/" is_nxp)
+        string(FIND "${dir}/" "${EMWIN_DIR}/" is_emwin)
+        if(is_nxp EQUAL 0 OR is_emwin EQUAL 0)
+            list(APPEND VENDOR_INCLUDE_DIRS ${dir})
+        else()
+            list(APPEND APP_INCLUDE_DIRS ${dir})
+        endif()
     endif()
 endforeach()
 list(REMOVE_DUPLICATES APP_INCLUDE_DIRS)
+list(REMOVE_DUPLICATES VENDOR_INCLUDE_DIRS)
 
 # Enforce that rule (and unique header names); fails the configure, and so the
 # build, with file:line of each offending #include. Third-party code is exempt.
 include(${CMAKE_SOURCE_DIR}/cmake/include_rules.cmake)
 check_include_rules(
     FILES   ${APP_SOURCES}
-    EXCLUDE ${CMAKE_SOURCE_DIR}/src/Os/FreeRTOS-Kernel
+    EXCLUDE ${CMAKE_SOURCE_DIR}/src/Os/FreeRTOS-Kernel ${NXP_DIR} ${EMWIN_DIR}
 )
 
 # The FreeRTOS kernel (src/Os/FreeRTOS-Kernel, V11.3.3) is picked up by the glob
@@ -52,6 +63,23 @@ set_target_properties(${PROJECT_NAME} PROPERTIES
     C_LINKER_LAUNCHER   "${CMAKE_COMMAND};-DBR_MODE=link;${BUILD_REPORT}"
 )
 target_include_directories(${PROJECT_NAME} PRIVATE ${APP_INCLUDE_DIRS})
+target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${VENDOR_INCLUDE_DIRS})
+
+# Settings of the NXP drivers: chip, code in flash, SDRAM set up by the boot ROM (dcd.c).
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    CPU_MIMXRT1176DVMAA_cm7
+    XIP_EXTERNAL_FLASH=1
+    XIP_BOOT_HEADER_ENABLE=1
+    XIP_BOOT_HEADER_DCD_ENABLE=1
+)
+
+# NXP's own .c files are not ours to fix: no warnings from them.
+set(NXP_SOURCES ${APP_SOURCES})
+list(FILTER NXP_SOURCES INCLUDE REGEX "/src/McuDrv/Nxp/.*\\.c$")
+set_source_files_properties(${NXP_SOURCES} PROPERTIES COMPILE_OPTIONS "-w")
+
+# emWin comes as a library only (built by NXP for the Cortex-M7, hard-float ABI).
+target_link_libraries(${PROJECT_NAME} PRIVATE ${EMWIN_DIR}/lib/libemWin_M7.a)
 
 target_compile_options(${PROJECT_NAME} PRIVATE
     ${MCU_FLAGS}

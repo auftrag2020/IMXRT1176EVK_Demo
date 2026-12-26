@@ -5,7 +5,7 @@
 #include <stdint.h>
 
 /* ---- Clock and tick --------------------------------------------------- */
-#define configCPU_CLOCK_HZ                      24000000UL /* 24 MHz crystal, set in Clock.c */
+#define configCPU_CLOCK_HZ                      996000000UL /* set in Clock.c */
 #define configTICK_RATE_HZ                      1000       /* 1 ms tick */
 #define configUSE_PREEMPTION                    1
 #define configUSE_TIME_SLICING                  1

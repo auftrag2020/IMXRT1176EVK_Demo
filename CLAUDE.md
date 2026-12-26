@@ -9,9 +9,11 @@ done, and its `.hil.json` file is how the board proves it.
 
 ## Target and toolchain
 
-- Board: NXP i.MX RT1170 EVK, **MIMXRT1176**, Cortex-M7 core at 24 MHz (crystal, no PLL).
+- Board: NXP i.MX RT1170 EVK, **MIMXRT1176**, Cortex-M7 core at 996 MHz (NXP's clock setup).
   The Cortex-M4 core is unused.
-- Code runs in place from QSPI flash (`0x30000000`); all data is in DTCM (256 KB).
+- Code runs in place from QSPI flash (`0x30000000`); data is in DTCM (256 KB), only the display's
+  frame buffers are in the SDRAM (64 MB, section `.sdram`), which the boot ROM sets up (`dcd.c`).
+- Display on J48, chosen by `DEMO_PANEL` in `src/Config/DisplayConfig.h`.
 - User LED (green, D6): pad GPIO_AD_04 = GPIO9_IO03, high = on. Red user LED (D34): pad
   GPIO_AD_26 = GPIO9_IO25, high = on; switched off at start.
 - Toolchain: Arm GNU Toolchain 14.2.Rel1, CMake + Ninja, from `toolchain/`
@@ -23,10 +25,9 @@ done, and its `.hil.json` file is how the board proves it.
 
 ## Reference examples
 
-`example/` holds three NXP SDK demos (MCUXpresso projects), kept **only as design reference**:
-GPIO LED on the CM7, GPIO LED on the CM4, and LVGL on the CM7. Read them to see how NXP sets up
-clocks, pins and drivers. They are not part of our firmware: do not build, edit or include them,
-and do not copy SDK code into `src/`.
+`example/` holds NXP SDK demos (MCUXpresso projects), kept **only as design reference**. Read
+them to see how NXP sets up clocks, pins and drivers. They are not part of our firmware: do not
+build, edit or include them. SDK files that the display needs are copied to `src/McuDrv/Nxp`.
 
 ## Commands
 
@@ -43,8 +44,11 @@ A HIL exit code 2 (no probe, no power) is an environment problem: report it, nev
 
 ## Coding rules
 
-- C11, bare-metal registers, **no NXP SDK, no CMSIS**. Take addresses and bits from the
-  reference manual or NXP's device header, never from memory.
+- C11, bare-metal registers. Take addresses and bits from the reference manual or NXP's device
+  header, never from memory. **NXP SDK and CMSIS only for the display, touch and clock setup**
+  (`src/McuDrv/Nxp`, see its README.md) and emWin for the GUI (`src/Segger/emWin`). Do not edit
+  these files, and use them only from `McuDrv/` drivers and `App/Gui/`.
+- Only the GUI task (`src/Os/os_tasks.c`, lowest priority) calls emWin, display and touch.
 - **Static allocation only.** No `malloc`, no FreeRTOS dynamic APIs. printf comes from
   `src/Segger/rtt_printf.c` (no `%f`).
 - Every `.c`/`.h` under `src/` is built. Include project headers **by bare name**, and keep
@@ -52,7 +56,7 @@ A HIL exit code 2 (no probe, no power) is an environment problem: report it, nev
 - Layering: `App/` -> `McuDrv/` -> registers. `Os/` owns tasks. App code never touches registers.
 - Periodic work goes into `App_Task1ms/10ms/100ms/1s()` (`src/App/App.c`). Change task periods
   and priorities (`src/Os/os_tasks.c`) only if a spec says so.
-- The MPU forbids all memory except DTCM, flash and `0x40000000..0x40FFFFFF`. To use other
+- The MPU forbids all memory except DTCM, flash, SDRAM and `0x40000000..0x40FFFFFF`. To use other
   memory, add a region in `src/Startup/startup.c`.
 - Changing `src/Startup/boot_header.c` or the linker script can stop the board from booting:
   only do it when a spec asks for it.

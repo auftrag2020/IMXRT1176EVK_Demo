@@ -1,13 +1,21 @@
 # i.MX RT1176 EVK demo
 
-FreeRTOS LED blink for the NXP i.MX RT1170 EVK (MIMXRT1176, Cortex-M7 core). Same
-structure as the STM32F407_Eval project: bare-metal registers, no vendor SDK, FreeRTOS
-V11.3.3 with static allocation only.
+GUI demo and LED blink for the NXP i.MX RT1170 EVK (MIMXRT1176, Cortex-M7 core). Same
+structure as the STM32F407_Eval project: FreeRTOS V11.3.3 with static allocation only,
+bare-metal registers. Only the display, touch and clock setup use NXP SDK drivers, and the
+GUI uses the emWin library.
 
 The user LED (pad GPIO_AD_04) toggles once per second, and each toggle prints a heartbeat
-over RTT (`blink N @ T ms, LED=1`). The core runs from the 24 MHz crystal.
+over RTT (`blink N @ T ms, LED=1`). The core runs at 996 MHz.
 
-**Status:** builds without warnings; not yet run on a board.
+## Display
+
+The GUI is NXP's emWin demo (`example/evkmimxrt1170_emwin_gui_demo_cm7`): two pages with
+buttons, sliders and shapes, used by touch. Connect the display to J48.
+
+**Another display:** change `DEMO_PANEL` in `src/Config/DisplayConfig.h` and rebuild.
+
+Without a display the LED still blinks. The GUI reports its start over RTT (`GUI: ...`).
 
 ## Build (Linux)
 
@@ -86,11 +94,12 @@ The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jum
 
 | Address | Content |
 |---------|---------|
-| `0x30000400` | flash configuration: 1-bit read at 30 MHz, meant to suit both the EVK and the EVKB, which have different flash chips |
-| `0x30001000` | image vector table: where to start |
+| `0x30000400` | flash configuration: NXP's values for the EVK, 4-bit read at 133 MHz (the newer EVKB has a different flash chip) |
+| `0x30001000` | image vector table: where to start, and the SDRAM setup (`dcd.c`) that the boot ROM runs first |
 | `0x30002000` | interrupt vectors, then the code, run in place |
 
-Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB).
+Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB), the two frame buffers of
+the display in the external SDRAM (`0x80000000`, 64 MB).
 
 ## Layout
 
@@ -98,11 +107,11 @@ Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB).
 linker/MIMXRT1176_cm7.ld      memory map
 src/Startup/                  boot header; vectors, watchdogs, MPU, cache, .data/.bss
 src/main.c                    init, create tasks, start scheduler
-src/App/                      App_Task1ms/10ms/100ms/1s bodies, user LED
-src/McuDrv/                   clock and GPIO drivers (registers)
-src/Os/                       periodic tasks, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
-src/Config/FreeRTOSConfig.h   FreeRTOS configuration
-src/Segger/                   RTT output and printf
+src/App/                      App_Task1ms/10ms/100ms/1s bodies, user LED, GUI demo (Gui/)
+src/McuDrv/                   clock, GPIO, display and touch drivers; Nxp/ has the SDK files they use
+src/Os/                       periodic tasks, GUI task, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
+src/Config/                   FreeRTOS configuration, display type
+src/Segger/                   RTT output and printf, emWin library
 docs/                         diagrams (boot sequence as SVG and PNG)
 example/                      NXP SDK demos, design reference only, not built
 ```

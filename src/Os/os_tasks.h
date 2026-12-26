@@ -17,7 +17,7 @@ typedef enum {
  * period, or it was starved). Readable via J-Link; should stay 0. */
 extern volatile uint32_t g_os_task_overruns[OS_TASK_COUNT];
 
-/* Create the periodic tasks. Call before vTaskStartScheduler(). */
+/* Create the periodic tasks and the GUI task. Call before vTaskStartScheduler(). */
 void Os_CreateTasks(void);
 
 #endif /* OS_TASKS_H */

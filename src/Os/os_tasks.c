@@ -4,8 +4,14 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "App.h"
+#include "GuiDemo.h"
 
 #define OS_TASK_STACK_WORDS 256u
+
+/* The GUI only gets the time the periodic tasks leave over. */
+#define GUI_TASK_STACK_WORDS 2048u
+#define GUI_TASK_PRIORITY    (tskIDLE_PRIORITY + 1)
+#define GUI_TASK_PAUSE_MS    10u
 
 typedef struct {
     const char *name;
@@ -26,6 +32,9 @@ static const OsTaskCfg s_cfg[OS_TASK_COUNT] = {
 static StaticTask_t s_tcb[OS_TASK_COUNT];
 static StackType_t s_stack[OS_TASK_COUNT][OS_TASK_STACK_WORDS];
 
+static StaticTask_t s_gui_tcb;
+static StackType_t s_gui_stack[GUI_TASK_STACK_WORDS];
+
 volatile uint32_t g_os_task_overruns[OS_TASK_COUNT];
 
 static void PeriodicTask(void *arg)
@@ -44,6 +53,16 @@ static void PeriodicTask(void *arg)
     }
 }
 
+static void GuiTask(void *arg)
+{
+    (void)arg;
+    GuiDemo_Init();
+    for (;;) {
+        GuiDemo_Step();
+        vTaskDelay(pdMS_TO_TICKS(GUI_TASK_PAUSE_MS));
+    }
+}
+
 void Os_CreateTasks(void)
 {
     for (uint32_t i = 0; i < OS_TASK_COUNT; i++) {
@@ -52,4 +71,6 @@ void Os_CreateTasks(void)
                                            s_stack[i], &s_tcb[i]);
         configASSERT(h != NULL);
     }
+    xTaskCreateStatic(GuiTask, "Gui", GUI_TASK_STACK_WORDS, NULL, GUI_TASK_PRIORITY,
+                      s_gui_stack, &s_gui_tcb);
 }

@@ -1,6 +1,8 @@
 /* FreeRTOS application hooks: static memory for the idle and timer tasks,
  * and the stack overflow trap. Needed because configSUPPORT_STATIC_ALLOCATION = 1
  * and configSUPPORT_DYNAMIC_ALLOCATION = 0 (no heap at all). */
+#include <assert.h>
+#include <stdio.h>
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -33,6 +35,16 @@ void vApplicationStackOverflowHook(TaskHandle_t xTask, char *pcTaskName)
 {
     (void)xTask;
     (void)pcTaskName;
+    taskDISABLE_INTERRUPTS();
+    __asm volatile("bkpt #0");
+    for (;;) {
+    }
+}
+
+/* A failed assert() in the NXP drivers. Replaces newlib's version, which needs a heap. */
+void __assert_func(const char *file, int line, const char *func, const char *expr)
+{
+    printf("ASSERT %s:%d %s: %s\r\n", file, line, func ? func : "?", expr);
     taskDISABLE_INTERRUPTS();
     __asm volatile("bkpt #0");
     for (;;) {

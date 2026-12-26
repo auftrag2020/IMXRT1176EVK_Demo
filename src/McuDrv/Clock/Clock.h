@@ -1,8 +1,8 @@
 #ifndef CLOCK_H
 #define CLOCK_H
 
-/* Run the Cortex-M7 from the board's 24 MHz crystal (configCPU_CLOCK_HZ).
- * No PLL: the core voltage can stay as the boot ROM left it. */
+/* Core voltage, PLLs and all clock roots as in NXP's EVK demos: Cortex-M7 at
+ * 996 MHz (configCPU_CLOCK_HZ), SDRAM at 198 MHz. */
 void Clock_Init(void);
 
 #endif /* CLOCK_H */
