@@ -1,11 +1,10 @@
 /* Picture conversion, on top of NXP's PXP driver. */
 #include "Pxp.h"
-#include "FreeRTOS.h"
-#include "task.h"
 #include "fsl_pxp.h"
 #include "Camera.h"
 #include "Display.h"
 #include "DisplayConfig.h"
+#include "Os.h"
 
 #define TIMEOUT_MS 100u
 
@@ -49,16 +48,16 @@ int Pxp_CameraToDisplay(const void *camera_frame, void *display_frame)
         .width = TURNED_WIDTH,
         .height = TURNED_HEIGHT,
     };
-    TickType_t start = xTaskGetTickCount();
+    uint32_t start = Os_TimeMs();
 
     PXP_SetProcessSurfaceBufferConfig(PXP, &in);
     PXP_SetOutputBufferConfig(PXP, &out);
     PXP_Start(PXP);
     while ((PXP_GetStatusFlags(PXP) & (uint32_t)kPXP_CompleteFlag) == 0u) {
-        if (xTaskGetTickCount() - start > pdMS_TO_TICKS(TIMEOUT_MS)) {
+        if (Os_TimeMs() - start > TIMEOUT_MS) {
             return -1;
         }
-        vTaskDelay(1);
+        Os_DelayMs(1u);
     }
     PXP_ClearStatusFlags(PXP, (uint32_t)kPXP_CompleteFlag);
     return 0;

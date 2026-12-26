@@ -1,6 +1,7 @@
 /* Starts the Cortex-M4 of the i.MX RT1176, bare-metal registers.
  * The steps are those of NXP's application note AN13264, chapter 2.1. */
 #include "Cm4.h"
+#include <stdint.h>
 
 #define REG32(addr) (*(volatile uint32_t *)(addr))
 
@@ -11,24 +12,30 @@
 #define LPSR_GPR0         REG32(0x40C0C000u) /* M4 vector table address, bits 15..3 */
 #define LPSR_GPR1         REG32(0x40C0C004u) /* M4 vector table address, bits 31..16 */
 
-/* The M4's 128 KB code memory (ITCM) as seen on the bus. The M4 program is linked to
- * 0x1FFE0000, the M4's own fast address of the same memory. But the M4 cannot read its
- * first vectors there: with that start address it locks up right after the release. */
+/* The M4's 128 KB code memory (ITCM) has two addresses. The M4 runs its code at 0x1FFE0000
+ * (linker script), the M7 sees it only at 0x20200000, on the bus. The M4 must also start
+ * from the bus address: from its own one it cannot read its first vectors and locks up. */
 #define ITCM_ON_BUS 0x20200000u
 
-/* The M4 program, part of this image (cm4_image.S). */
-extern const uint32_t g_cm4_image[], g_cm4_image_end[];
+/* From the linker script: code and data of the M4, and where they are stored in flash. */
+extern const uint32_t _cm4_code_load[], _cm4_code_start[], _cm4_code_end[];
+extern const uint32_t _cm4_data_load[];
+extern uint32_t _cm4_data_start[], _cm4_data_end[], _cm4_bss_start[], _cm4_bss_end[];
 
 void Cm4_Start(void)
 {
     volatile uint32_t *itcm = (volatile uint32_t *)ITCM_ON_BUS;
-    volatile uint32_t *shared = (volatile uint32_t *)CM4_SHARED_ADDR_ON_M7;
+    const uint32_t code_words = (uint32_t)(_cm4_code_end - _cm4_code_start);
+    const uint32_t data_words = (uint32_t)(_cm4_data_end - _cm4_data_start);
 
-    for (const uint32_t *src = g_cm4_image; src < g_cm4_image_end;) {
-        *itcm++ = *src++;
+    for (uint32_t i = 0u; i < code_words; i++) {
+        itcm[i] = _cm4_code_load[i];
     }
-    for (uint32_t i = 0; i < sizeof(Cm4Shared) / 4u; i++) {
-        shared[i] = 0u;
+    for (uint32_t i = 0u; i < data_words; i++) {
+        _cm4_data_start[i] = _cm4_data_load[i];
+    }
+    for (uint32_t *p = _cm4_bss_start; p < _cm4_bss_end; p++) {
+        *p = 0u;
     }
 
     SRC_SRMR |= SRMR_M4_NO_RESET; /* by default a crashed M4 resets the whole chip */
@@ -38,17 +45,4 @@ void Cm4_Start(void)
     __asm volatile("dsb"); /* everything is in place before the M4 starts */
 
     SRC_SCR |= SCR_BT_RELEASE_M4;
-}
-
-Cm4Shared Cm4_Read(void)
-{
-    const volatile Cm4Shared *shared = (const volatile Cm4Shared *)CM4_SHARED_ADDR_ON_M7;
-    Cm4Shared s;
-
-    s.blinks = shared->blinks; /* first: the M4 writes it last */
-    __asm volatile("dmb");
-    s.cpuid = shared->cpuid;
-    s.time_ms = shared->time_ms;
-    s.led = shared->led;
-    return s;
 }

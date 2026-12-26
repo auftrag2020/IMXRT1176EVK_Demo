@@ -30,25 +30,25 @@
 <rect x="60" y="662" width="570" height="66" rx="8" fill="#ffffff" stroke="#1c6fb8" stroke-width="1.5"/>
 <circle cx="90" cy="695.0" r="16" fill="#1c6fb8"/><text x="90" y="700.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">6</text>
 <text x="120" y="690" font-size="17" font-weight="bold" fill="#212529">Jump to the entry address in the IVT</text>
-<text x="120" y="712" font-size="13.5" fill="#495057">The address of our Reset_Handler</text>
+<text x="120" y="712" font-size="13.5" fill="#495057">The address of cm7_Reset_Handler</text>
 <rect x="30" y="772" width="630" height="404" rx="12" fill="#e6f6ec"/>
 <text x="60" y="800" font-size="17" font-weight="bold" fill="#2b8a3e">Our code (stored in flash, runs from there)</text>
 <rect x="60" y="816" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
 <circle cx="90" cy="849.0" r="16" fill="#2b8a3e"/><text x="90" y="854.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">7</text>
-<text x="120" y="844" font-size="17" font-weight="bold" fill="#212529">Reset_Handler</text>
+<text x="120" y="844" font-size="17" font-weight="bold" fill="#212529">cm7_Reset_Handler</text>
 <text x="120" y="866" font-size="13.5" fill="#495057">Interrupts off, vector table at 0x30002000, stack pointer</text>
 <rect x="60" y="908" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
 <circle cx="90" cy="941.0" r="16" fill="#2b8a3e"/><text x="90" y="946.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">8</text>
-<text x="120" y="936" font-size="17" font-weight="bold" fill="#212529">start_c</text>
+<text x="120" y="936" font-size="17" font-weight="bold" fill="#212529">cm7_start_c</text>
 <text x="120" y="958" font-size="13.5" fill="#495057">FPU on, watchdogs off, memory protection, instruction cache, .data and .bss</text>
 <rect x="60" y="1000" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
 <circle cx="90" cy="1033.0" r="16" fill="#2b8a3e"/><text x="90" y="1038.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">9</text>
-<text x="120" y="1028" font-size="17" font-weight="bold" fill="#212529">main()</text>
-<text x="120" y="1050" font-size="13.5" fill="#495057">24 MHz clock, RTT output, LED pin, create the tasks</text>
+<text x="120" y="1028" font-size="17" font-weight="bold" fill="#212529">cm7_main()</text>
+<text x="120" y="1050" font-size="13.5" fill="#495057">996 MHz clock, RTT output, LED pin, create the tasks</text>
 <rect x="60" y="1092" width="570" height="66" rx="8" fill="#ffffff" stroke="#2b8a3e" stroke-width="1.5"/>
 <circle cx="90" cy="1125.0" r="16" fill="#2b8a3e"/><text x="90" y="1130.5" font-size="15" font-weight="bold" fill="#ffffff" text-anchor="middle">10</text>
 <text x="120" y="1120" font-size="17" font-weight="bold" fill="#212529">FreeRTOS scheduler starts</text>
-<text x="120" y="1142" font-size="13.5" fill="#495057">The 1 s task toggles the LED</text>
+<text x="120" y="1142" font-size="13.5" fill="#495057">One FreeRTOS on each core</text>
 <path d="M570 206V292" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
 <path d="M570 360V384" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
 <path d="M570 452V476" stroke="#495057" stroke-width="1.8" fill="none" marker-end="url(#a)"/>

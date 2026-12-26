@@ -4,7 +4,7 @@
 #   cmake -DBR_MODE=compile|link -DBR_ROOT=<source dir> -P build_report.cmake -- <tool> <args...>
 #
 # Runs <tool>, then prints one tag line
-#   [OK] src/Led/Led.c        [WARNING] src/main.c        [ERROR] src/Timer/Timer.c
+#   [OK] src/Led/Led.c        [WARNING] src/App/App.c        [ERROR] src/Timer/Timer.c
 # (or the .elf name for the link step), followed by the tool's own output, and
 # exits with the tool's exit code. scripts/build.sh merges the tag into Ninja's
 # "[n/N] Building ..." line and colours the diagnostics.

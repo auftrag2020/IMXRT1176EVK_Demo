@@ -1,16 +1,14 @@
-/* Application layer: the work done in each periodic task. */
+/* Application layer: the work done in each periodic task. Nothing here depends on the core. */
+#include "App.h"
 #include <stdint.h>
 #include <stdio.h>
-#include "App.h"
-#include "Cm4.h"
-#include "FreeRTOS.h"
-#include "task.h"
 #include "Led.h"
-#include "os_tasks.h"
+#include "Os.h"
+#include "SystemConfig.h"
 
-#define CM4_SILENT_S 3u /* report the M4 as stopped after this many seconds without a blink */
+#define BLINK_SILENT_S 3u /* report the LED as stopped after this many seconds */
 
-static volatile TickType_t s_last_blink; /* when the M4's last blink was seen */
+static volatile uint32_t s_blinks; /* written by App_Blink() only */
 
 void App_Init(void)
 {
@@ -25,35 +23,51 @@ void App_Task10ms(void)
 {
 }
 
-/* The Cortex-M4 toggles the user LED every second (src_cm4/main_cm4.c). Print each
- * toggle here, because only the M7 has the RTT output. */
 void App_Task100ms(void)
 {
-    static uint32_t cpuid, blinks;
-    const Cm4Shared m4 = Cm4_Read();
+}
 
-    if (m4.cpuid != cpuid) {
-        cpuid = m4.cpuid;
-        printf("CM4: running, CPUID %08lX\r\n", (unsigned long)cpuid);
+/* Every second: toggle the user LED. */
+void App_Blink(void)
+{
+    const uint32_t now = Os_TimeMs();
+
+    Led_Toggle();
+    s_blinks++;
+    printf("blink %lu @ %lu ms, LED=%lu\r\n", (unsigned long)s_blinks, (unsigned long)now,
+           (unsigned long)Led_Get());
+}
+
+/* Watch the blink, which may run on the other core. */
+static void check_blink(void)
+{
+    static uint32_t last, silent_s;
+    const uint32_t blinks = s_blinks;
+
+    silent_s = (blinks == last) ? silent_s + 1u : 0u;
+    last = blinks;
+    if (silent_s >= BLINK_SILENT_S) {
+        printf("no blink for %lu s\r\n", (unsigned long)silent_s);
     }
-    if (m4.blinks != blinks) {
-        blinks = m4.blinks;
-        s_last_blink = xTaskGetTickCount();
-        printf("blink %lu @ %lu ms, LED=%lu\r\n", (unsigned long)blinks,
-               (unsigned long)m4.time_ms, (unsigned long)m4.led);
+}
+
+/* One line for all periodic tasks: overruns 1ms=0 10ms=0 ... */
+static void print_overruns(void)
+{
+    char line[96] = "";
+    int len = 0;
+
+    for (uint32_t i = 0u; i < g_sys_task_count; i++) {
+        if (g_sys_tasks[i].period_ms != 0u && len < (int)sizeof line) {
+            len += snprintf(&line[len], sizeof line - (size_t)len, " %s=%lu", g_sys_tasks[i].name,
+                            (unsigned long)g_os_task_overruns[i]);
+        }
     }
+    printf("overruns%s\r\n", line);
 }
 
 void App_Task1s(void)
 {
-    const uint32_t silent_s = (xTaskGetTickCount() - s_last_blink) / configTICK_RATE_HZ;
-
-    if (silent_s >= CM4_SILENT_S) {
-        printf("CM4: no blink for %lu s\r\n", (unsigned long)silent_s);
-    }
-    printf("overruns 1ms=%lu 10ms=%lu 100ms=%lu 1s=%lu\r\n",
-           (unsigned long)g_os_task_overruns[OS_TASK_1MS],
-           (unsigned long)g_os_task_overruns[OS_TASK_10MS],
-           (unsigned long)g_os_task_overruns[OS_TASK_100MS],
-           (unsigned long)g_os_task_overruns[OS_TASK_1S]);
+    check_blink();
+    print_overruns();
 }

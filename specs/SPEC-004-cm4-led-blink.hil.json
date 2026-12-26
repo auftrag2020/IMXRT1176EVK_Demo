@@ -5,7 +5,7 @@
     { "name": "boots exactly once",   "type": "count",    "pattern": "FreeRTOS V\\d+\\.\\d+\\.\\d+ up", "min": 1, "max": 1 },
     { "name": "no assert/fault",      "type": "absent",   "pattern": "ASSERT|HardFault|overflow" },
     { "name": "M4 runs",              "type": "count",    "pattern": "^CM4: running, CPUID 410FC24[0-9A-F]$", "min": 1, "max": 1 },
-    { "name": "M4 keeps blinking",    "type": "absent",   "pattern": "^CM4: no blink" },
+    { "name": "M4 keeps blinking",    "type": "absent",   "pattern": "^no blink for" },
     { "name": "LED reported",         "type": "count",    "pattern": "^blink \\d+ @ \\d+ ms, LED=[01]$", "min": 13 },
     { "name": "1 s period",           "type": "period",   "pattern": "^blink (?<n>\\d+) @ (?<t>\\d+) ms, LED=[01]$", "expected_ms": 1000, "tolerance_ms": 1, "min_samples": 12 },
     { "name": "LED toggles each 1 s", "type": "absent",   "pattern": "^blink (\\d*[13579] @ \\d+ ms, LED=0|\\d*[02468] @ \\d+ ms, LED=1)$" },

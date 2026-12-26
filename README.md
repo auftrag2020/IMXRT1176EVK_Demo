@@ -10,14 +10,29 @@ over RTT (`blink N @ T ms, LED=1`). The Cortex-M7 runs at 996 MHz.
 
 ## Two cores
 
-The LED is blinked by the chip's second core, the Cortex-M4 (392.7 MHz). It has its own program
-(`src_cm4/`) and its own FreeRTOS. The M7 runs everything else and starts the M4:
+There is one program for both cores, and one table that says which core runs which task,
+[`src/Config/SystemConfig.c`](src/Config/SystemConfig.c):
+
+```c
+/* name     init             run              period prio stack  core  uses */
+{ "1s",     NULL,            App_Task1s,       1000, 3,   384u, CM7, USES_NOTHING },
+{ "Blink",  NULL,            App_Blink,        1000, 2,   256u, CM4, USES_LED },
+```
+
+To blink the LED from the Cortex-M7, change `CM4` to `CM7` there and rebuild. App and drivers do not change.
+
+| Part | Knows the core? | Names | Runs from |
+|------|-----------------|-------|-----------|
+| App, drivers | no | `Led_Toggle` | flash, one copy for both cores |
+| FreeRTOS, start-up, main | yes, one per core | `cm7_vTaskDelay`, `cm4_vTaskDelay` | M7: flash; M4: its RAM |
+
+Camera, display and GUI are the exception: NXP's drivers and emWin are made for the M7, so their task
+must stay there. The M7 boots first and starts the M4:
 
 ![Startup of both cores](docs/dual-core-startup.svg)
 
-The M4 program is stored inside the M7's image, so there is one file to build and flash. The M4
-reports each blink through shared memory (`src/McuDrv/Cm4/Cm4Shared.h`), and the M7 prints it.
-If the M4 stops, the M7 prints `CM4: no blink for N s` and keeps running.
+`printf` works on both cores; the M4's text goes through shared memory to the M7, which prints it.
+If the M4 stops, the M7 prints `no blink for N s` and keeps running.
 
 ## Camera
 
@@ -120,7 +135,7 @@ in, and ask Claude to implement the spec. The rules are in `CLAUDE.md`, the role
 ![Boot sequence](docs/boot-sequence.svg)
 
 The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jumps to
-`Reset_Handler`:
+`cm7_Reset_Handler`:
 
 | Address | Content |
 |---------|---------|
@@ -128,24 +143,24 @@ The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jum
 | `0x30001000` | image vector table: where to start, and the SDRAM setup (`dcd.c`) that the boot ROM runs first |
 | `0x30002000` | interrupt vectors, then the code, run in place |
 
-Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB), the frame buffers of
-display and camera in the external SDRAM (`0x80000000`, 64 MB).
+The M7's data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB), the frame buffers of
+display and camera in the external SDRAM (`0x80000000`, 64 MB). The M4's data is at `0x20240000` and
+the variables of App and drivers, which both cores can reach, at `0x20260000` (128 KB each).
 
 ## Layout
 
 ```
-linker/                       memory maps: MIMXRT1176_cm7.ld and MIMXRT1176_cm4.ld
-src/Startup/                  boot header; vectors, watchdogs, MPU, cache, .data/.bss
-src_cm4/                      the Cortex-M4's program: startup, FreeRTOS configuration, LED task
-src/main.c                    init, create tasks, start scheduler
-src/App/                      App_Task1ms/10ms/100ms/1s bodies, user LED, camera view (Camera/), GUI demo (Gui/)
+linker/                       memory map of both cores
+src/Startup/                  boot header; per core: vectors and start-up (cm7_startup.c, cm4_startup.c)
+src/cm7_main.c, cm4_main.c    per core: init, create tasks, start scheduler
+src/App/                      App_Task1ms/10ms/100ms/1s and App_Blink, user LED, camera view (Camera/), GUI demo (Gui/)
 src/McuDrv/                   start of the M4 (Cm4/), clock, GPIO, camera, display, PXP and touch drivers; Nxp/ has the SDK files they use
-src/Os/                       periodic tasks, GUI task, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
-src/Config/                   FreeRTOS configuration, display type, what is shown
+src/Os/                       Os.h for App and drivers; task runner, hooks and FreeRTOS kernel, built for each core
+src/Config/                   task table (SystemConfig.c), FreeRTOS configuration, display type, what is shown
 src/Segger/                   RTT output and printf, emWin library
 docs/                         diagrams (boot sequence, startup of both cores)
 example/                      NXP SDK demos, design reference only, not built
 ```
 
-Every `.c`/`.h` under `src/` (M7) and `src_cm4/` (M4) is built. Include project headers by bare name
+Every `.c`/`.h` under `src/` is built. Include project headers by bare name
 (`#include "Led.h"`); `cmake/include_rules.cmake` enforces it.

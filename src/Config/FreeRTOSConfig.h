@@ -1,11 +1,32 @@
-/* FreeRTOS configuration for i.MX RT1176 (Cortex-M7), static allocation only. */
+/* FreeRTOS configuration of both cores of the i.MX RT1176, static allocation only.
+ * The kernel is built twice, with CORE_CM7 or CORE_CM4 defined (CMakeLists.txt). Its
+ * names get the prefix cm7_ or cm4_, see os_core_names.h. */
 #ifndef FREERTOS_CONFIG_H
 #define FREERTOS_CONFIG_H
 
 #include <stdint.h>
+#include "os_core_names.h"
 
-/* ---- Clock and tick --------------------------------------------------- */
-#define configCPU_CLOCK_HZ                      996000000UL /* set in Clock.c */
+/* ---- What differs between the cores ------------------------------------ */
+#if defined(CORE_CM7)
+#define OS_THIS_CORE          CM7
+#define configCPU_CLOCK_HZ    996000000UL /* set in Clock.c */
+#define configUSE_TICK_HOOK   1           /* prints the M4's text, os_hooks.c */
+/* Halt in the debugger. Without one a bkpt would reset the chip, so skip it (DHCSR.C_DEBUGEN). */
+#define OS_BREAK()                                                \
+    do {                                                          \
+        if ((*(volatile uint32_t *)0xE000EDF0u & 1u) != 0u) {     \
+            __asm volatile("bkpt #0");                            \
+        }                                                         \
+    } while (0)
+#else
+#define OS_THIS_CORE          CM4
+#define configCPU_CLOCK_HZ    392727272UL /* 4320/11 MHz, set in Clock.c */
+#define configUSE_TICK_HOOK   0
+#define OS_BREAK()            /* no bkpt: without a debugger it locks up the M4 */
+#endif
+
+/* ---- Tick --------------------------------------------------------------- */
 #define configTICK_RATE_HZ                      1000       /* 1 ms tick */
 #define configUSE_PREEMPTION                    1
 #define configUSE_TIME_SLICING                  1
@@ -24,7 +45,7 @@
 /* ---- Memory: static only, no heap ------------------------------------- */
 #define configSUPPORT_STATIC_ALLOCATION         1
 #define configSUPPORT_DYNAMIC_ALLOCATION        0
-#define configKERNEL_PROVIDED_STATIC_MEMORY     0 /* idle/timer memory in os_hooks.c */
+#define configKERNEL_PROVIDED_STATIC_MEMORY     1 /* the kernel holds the idle and timer tasks' memory */
 #define configTOTAL_HEAP_SIZE                   0
 #define configAPPLICATION_ALLOCATED_HEAP        0
 
@@ -47,7 +68,6 @@
 
 /* ---- Hooks and debugging ---------------------------------------------- */
 #define configUSE_IDLE_HOOK                     0
-#define configUSE_TICK_HOOK                     0
 #define configUSE_MALLOC_FAILED_HOOK            0
 #define configCHECK_FOR_STACK_OVERFLOW          2
 #define configRECORD_STACK_HIGH_ADDRESS         1
@@ -56,15 +76,20 @@
 #define configGENERATE_RUN_TIME_STATS           0
 #define configENABLE_BACKWARD_COMPATIBILITY     0
 
-/* Halt in the debugger on a failed kernel assertion. */
-#define configASSERT(x)                                         \
-    do {                                                        \
-        if ((x) == 0) {                                         \
-            __asm volatile("cpsid i");                          \
-            __asm volatile("bkpt #0");                          \
-            for (;;) {                                          \
-            }                                                   \
-        }                                                       \
+/* Stop this core. */
+#define OS_STOP()                       \
+    do {                                \
+        __asm volatile("cpsid i");      \
+        OS_BREAK();                     \
+        for (;;) {                      \
+        }                               \
+    } while (0)
+
+#define configASSERT(x) \
+    do {                \
+        if ((x) == 0) { \
+            OS_STOP();  \
+        }               \
     } while (0)
 
 /* ---- Cortex-M interrupt priorities (4 priority bits) --------- */
@@ -93,9 +118,9 @@
 #define INCLUDE_xTaskGetHandle                  1
 #define INCLUDE_xTaskResumeFromISR              1
 
-/* ---- Map the port's handlers onto the vector table names in startup.c - */
-#define vPortSVCHandler     SVC_Handler
-#define xPortPendSVHandler  PendSV_Handler
-#define xPortSysTickHandler SysTick_Handler
+/* ---- The port's handlers, as named in the vector tables (cm7_startup.c, cm4_startup.c) */
+#define vPortSVCHandler     OS_NAME(SVC_Handler)
+#define xPortPendSVHandler  OS_NAME(PendSV_Handler)
+#define xPortSysTickHandler OS_NAME(SysTick_Handler)
 
 #endif /* FREERTOS_CONFIG_H */

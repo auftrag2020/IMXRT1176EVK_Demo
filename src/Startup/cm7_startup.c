@@ -6,44 +6,45 @@
 #define REG16(addr) (*(volatile uint16_t *)(addr))
 
 extern uint32_t _estack, _sidata, _sdata, _edata, _sbss, _ebss;
-extern int main(void);
+extern uint32_t _shared_load, _shared_data_start, _shared_data_end, _shared_bss_start, _shared_bss_end;
+extern void cm7_main(void);
 
-void Reset_Handler(void);
-void Default_Handler(void);
-void HardFault_Handler(void);
-void NMI_Handler(void)        __attribute__((weak, alias("Default_Handler")));
-void MemManage_Handler(void)  __attribute__((weak, alias("Default_Handler")));
-void BusFault_Handler(void)   __attribute__((weak, alias("Default_Handler")));
-void UsageFault_Handler(void) __attribute__((weak, alias("Default_Handler")));
-void SVC_Handler(void)        __attribute__((weak, alias("Default_Handler")));
-void DebugMon_Handler(void)   __attribute__((weak, alias("Default_Handler")));
-void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));
-void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
-void eLCDIF_IRQHandler(void)  __attribute__((weak, alias("Default_Handler")));
-void LCDIFv2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
-void CSI_IRQHandler(void)     __attribute__((weak, alias("Default_Handler")));
+void cm7_Reset_Handler(void);
+void cm7_Default_Handler(void);
+void cm7_HardFault_Handler(void);
+void cm7_NMI_Handler(void)        __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_MemManage_Handler(void)  __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_BusFault_Handler(void)   __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_UsageFault_Handler(void) __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_SVC_Handler(void)        __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_DebugMon_Handler(void)   __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_PendSV_Handler(void)     __attribute__((weak, alias("cm7_Default_Handler")));
+void cm7_SysTick_Handler(void)    __attribute__((weak, alias("cm7_Default_Handler")));
+void eLCDIF_IRQHandler(void)  __attribute__((weak, alias("cm7_Default_Handler")));
+void LCDIFv2_IRQHandler(void) __attribute__((weak, alias("cm7_Default_Handler")));
+void CSI_IRQHandler(void)     __attribute__((weak, alias("cm7_Default_Handler")));
 
-/* 16 core vectors + 218 i.MX RT1176 IRQs. Unused IRQs go to Default_Handler. */
+/* 16 core vectors + 218 i.MX RT1176 IRQs. Unused IRQs go to cm7_Default_Handler. */
 #define NUM_IRQS 218
 
 __attribute__((section(".isr_vector"), used))
-const void *const g_vectors[16 + NUM_IRQS] = {
+const void *const cm7_vectors[16 + NUM_IRQS] = {
     [0]  = &_estack,
-    [1]  = Reset_Handler,
-    [2]  = NMI_Handler,
-    [3]  = HardFault_Handler,
-    [4]  = MemManage_Handler,
-    [5]  = BusFault_Handler,
-    [6]  = UsageFault_Handler,
-    [11] = SVC_Handler,
-    [12] = DebugMon_Handler,
-    [14] = PendSV_Handler,
-    [15] = SysTick_Handler,
-    [16 ... 16 + 53] = Default_Handler,
+    [1]  = cm7_Reset_Handler,
+    [2]  = cm7_NMI_Handler,
+    [3]  = cm7_HardFault_Handler,
+    [4]  = cm7_MemManage_Handler,
+    [5]  = cm7_BusFault_Handler,
+    [6]  = cm7_UsageFault_Handler,
+    [11] = cm7_SVC_Handler,
+    [12] = cm7_DebugMon_Handler,
+    [14] = cm7_PendSV_Handler,
+    [15] = cm7_SysTick_Handler,
+    [16 ... 16 + 53] = cm7_Default_Handler,
     [16 + 54] = eLCDIF_IRQHandler,  /* display, whichever controller is used */
     [16 + 55] = LCDIFv2_IRQHandler,
     [16 + 56] = CSI_IRQHandler,     /* camera */
-    [16 + 57 ... 16 + NUM_IRQS - 1] = Default_Handler,
+    [16 + 57 ... 16 + NUM_IRQS - 1] = cm7_Default_Handler,
 };
 
 /* r points to the CS, CNT and TOVAL registers of an RTWDOG. */
@@ -105,7 +106,8 @@ static void mpu_init(void)
     MPU_REGION(2u, 0x30000000u, AP_RO | NORMAL_WT, 24u);           /* flash 16 MB */
     MPU_REGION(3u, 0x40000000u, XN | AP_RW | DEVICE, 24u);         /* peripherals */
     MPU_REGION(4u, 0x80000000u, XN | AP_RW | NORMAL_NOCACHE, 26u); /* SDRAM 64 MB */
-    MPU_REGION(5u, 0x20200000u, XN | AP_RW | NORMAL_NOCACHE, 18u); /* the M4's memory 256 KB */
+    /* The M4's memory, and the RAM that both cores use. Not cached, so that both see the same. */
+    MPU_REGION(5u, 0x20200000u, XN | AP_RW | NORMAL_NOCACHE, 20u); /* 1 MB */
     for (uint32_t n = 6u; n < 16u; n++) {                          /* unused */
         REG32(0xE000ED98) = n;
         REG32(0xE000EDA0) = 0u;
@@ -147,7 +149,7 @@ static void dcache_on(void)
     __asm volatile("dsb\n isb");
 }
 
-__attribute__((used, noreturn)) static void start_c(void)
+__attribute__((used, noreturn)) static void cm7_start_c(void)
 {
     REG32(0xE000E010) = 0u;           /* SysTick off: the boot ROM may have used it */
     REG32(0xE000ED88) |= (0xFu << 20); /* CPACR: FPU on */
@@ -164,35 +166,42 @@ __attribute__((used, noreturn)) static void start_c(void)
     for (uint32_t *dst = &_sbss; dst < &_ebss;)
         *dst++ = 0;
 
-    main();
+    /* The variables of code that may run on either core. */
+    src = &_shared_load;
+    for (uint32_t *dst = &_shared_data_start; dst < &_shared_data_end;)
+        *dst++ = *src++;
+    for (uint32_t *dst = &_shared_bss_start; dst < &_shared_bss_end;)
+        *dst++ = 0;
+
+    cm7_main();
     for (;;) {
     }
 }
 
 /* The boot ROM jumps here with its own stack and vector table still active.
  * Interrupts stay masked until the FreeRTOS scheduler starts. */
-__attribute__((naked, noreturn)) void Reset_Handler(void)
+__attribute__((naked, noreturn)) void cm7_Reset_Handler(void)
 {
     __asm volatile(
         "cpsid i            \n"
-        "ldr r0, =g_vectors \n"
+        "ldr r0, =cm7_vectors \n"
         "ldr r1, =0xE000ED08\n" /* SCB->VTOR */
         "str r0, [r1]       \n"
         "ldr r0, [r0]       \n"
         "msr msp, r0        \n"
         "dsb                \n"
         "isb                \n"
-        "b start_c          \n");
+        "b cm7_start_c          \n");
 }
 
-void HardFault_Handler(void)
+void cm7_HardFault_Handler(void)
 {
     __asm volatile("bkpt #0");
     for (;;) {
     }
 }
 
-void Default_Handler(void)
+void cm7_Default_Handler(void)
 {
     for (;;) {
     }

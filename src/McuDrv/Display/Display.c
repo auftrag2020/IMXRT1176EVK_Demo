@@ -1,8 +1,7 @@
 /* Display driver, on top of NXP's LCDIFv2 and MIPI DSI drivers. */
 #include "Display.h"
 #include <stddef.h>
-#include "FreeRTOS.h"
-#include "task.h"
+#include "Os.h"
 #include "fsl_lcdifv2.h"
 #include "fsl_soc_src.h"
 #include "pin_mux.h"
@@ -57,7 +56,7 @@ void Display_Show(const void *frame)
     s_frame_pending = true;
     g_dc.ops->setFrameBuffer(&g_dc, 0, (void *)(uintptr_t)frame);
     while (s_frame_pending) {
-        vTaskDelay(1);
+        Os_DelayMs(1u);
     }
 }
 

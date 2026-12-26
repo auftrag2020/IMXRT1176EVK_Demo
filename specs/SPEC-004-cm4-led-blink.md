@@ -7,6 +7,10 @@
 | Depends  | SPEC-001, SPEC-003 |
 | HIL file | `specs/SPEC-004-cm4-led-blink.hil.json` |
 
+**Changed by SPEC-005:** there is now one program for both cores. The separate M4 program (`src_cm4/`),
+its linker script and `Cm4Shared.h` are gone, and R3, R4 and the Interfaces below no longer apply.
+In R5 the second line is now `no blink for <n> s`. The criteria stay the same.
+
 ## Goal
 
 Show how the two cores of the RT1176 are started and run side by side: the Cortex-M4 blinks the

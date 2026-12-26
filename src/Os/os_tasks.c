@@ -1,87 +1,58 @@
-/* Periodic task runner: one FreeRTOS task per period, statically allocated.
- * Each runs its App_TaskXxx() at a fixed rate with xTaskDelayUntil. */
-#include "os_tasks.h"
+/* Runs the tasks of SystemConfig.c. Built once for each core, like the FreeRTOS kernel:
+ * all names here get the prefix cm7_ or cm4_ (os_core_names.h). Static memory only. */
+#include <stdio.h>
 #include "FreeRTOS.h"
 #include "task.h"
-#include "App.h"
-#include "CameraView.h"
-#include "DisplayConfig.h"
-#include "GuiDemo.h"
+#include "os_tasks.h"
+#include "Os.h"
+#include "SystemConfig.h"
 
-#define OS_TASK_STACK_WORDS 256u
+#define STACK_POOL_WORDS 4096u /* for all tasks of this core together */
 
-/* The display only gets the time the periodic tasks leave over. */
-#define GUI_TASK_STACK_WORDS 2048u
-#define GUI_TASK_PRIORITY    (tskIDLE_PRIORITY + 1)
-#define GUI_TASK_PAUSE_MS    10u
+static StaticTask_t s_tcb[SYS_MAX_TASKS];
+static StackType_t s_stack_pool[STACK_POOL_WORDS] __attribute__((aligned(8)));
 
-typedef struct {
-    const char *name;
-    uint32_t period_ms;
-    UBaseType_t priority;
-    void (*body)(void);
-} OsTaskCfg;
-
-/* Rate-monotonic: the shorter the period, the higher the priority. All stay
- * below the FreeRTOS timer task (configTIMER_TASK_PRIORITY = 7). */
-static const OsTaskCfg s_cfg[OS_TASK_COUNT] = {
-    [OS_TASK_1MS]   = { "Task1ms",   1u,    tskIDLE_PRIORITY + 6, App_Task1ms },
-    [OS_TASK_10MS]  = { "Task10ms",  10u,   tskIDLE_PRIORITY + 5, App_Task10ms },
-    [OS_TASK_100MS] = { "Task100ms", 100u,  tskIDLE_PRIORITY + 4, App_Task100ms },
-    [OS_TASK_1S]    = { "Task1s",    1000u, tskIDLE_PRIORITY + 3, App_Task1s },
-};
-
-static StaticTask_t s_tcb[OS_TASK_COUNT];
-static StackType_t s_stack[OS_TASK_COUNT][OS_TASK_STACK_WORDS];
-
-static StaticTask_t s_gui_tcb;
-static StackType_t s_gui_stack[GUI_TASK_STACK_WORDS];
-
-volatile uint32_t g_os_task_overruns[OS_TASK_COUNT];
-
-static void PeriodicTask(void *arg)
+static void TaskRunner(void *arg)
 {
-    OsTaskId id = (OsTaskId)(uintptr_t)arg;
-    const OsTaskCfg *cfg = &s_cfg[id];
-    const TickType_t period = pdMS_TO_TICKS(cfg->period_ms);
+    const uint32_t id = (uint32_t)(uintptr_t)arg;
+    const SysTask *task = &g_sys_tasks[id];
+    const TickType_t period = pdMS_TO_TICKS(task->period_ms);
+
+    if (task->init != NULL) {
+        task->init();
+    }
     TickType_t last_wake = xTaskGetTickCount();
 
     for (;;) {
-        cfg->body();
-        /* pdFALSE: the next release time had already passed, so no wait. */
-        if (xTaskDelayUntil(&last_wake, period) == pdFALSE) {
+        task->run();
+        /* pdFALSE: the next start time had already passed, so no wait. */
+        if (period != 0u && xTaskDelayUntil(&last_wake, period) == pdFALSE) {
             g_os_task_overruns[id]++;
         }
     }
 }
 
-static void GuiTask(void *arg)
-{
-    (void)arg;
-#if DEMO_SCREEN == 0
-    CameraView_Init();
-    for (;;) {
-        CameraView_Step(); /* waits for the next picture */
-    }
-#elif DEMO_SCREEN == 1
-    GuiDemo_Init();
-    for (;;) {
-        GuiDemo_Step();
-        vTaskDelay(pdMS_TO_TICKS(GUI_TASK_PAUSE_MS));
-    }
-#else
-#error "DEMO_SCREEN must be 0 or 1 (DisplayConfig.h)"
-#endif
-}
-
 void Os_CreateTasks(void)
 {
-    for (uint32_t i = 0; i < OS_TASK_COUNT; i++) {
-        TaskHandle_t h = xTaskCreateStatic(PeriodicTask, s_cfg[i].name, OS_TASK_STACK_WORDS,
-                                           (void *)(uintptr_t)i, s_cfg[i].priority,
-                                           s_stack[i], &s_tcb[i]);
+    uint32_t pool_used = 0u;
+    uint32_t uses[CORE_COUNT] = { 0u };
+
+    for (uint32_t i = 0u; i < g_sys_task_count; i++) {
+        const SysTask *task = &g_sys_tasks[i];
+
+        uses[task->core] |= task->uses;
+        if (task->core != OS_THIS_CORE) {
+            continue;
+        }
+        configASSERT(pool_used + task->stack_words <= STACK_POOL_WORDS);
+        TaskHandle_t h = xTaskCreateStatic(TaskRunner, task->name, task->stack_words,
+                                           (void *)(uintptr_t)i, tskIDLE_PRIORITY + task->priority,
+                                           &s_stack_pool[pool_used], &s_tcb[i]);
         configASSERT(h != NULL);
+        pool_used += task->stack_words;
     }
-    xTaskCreateStatic(GuiTask, "Gui", GUI_TASK_STACK_WORDS, NULL, GUI_TASK_PRIORITY,
-                      s_gui_stack, &s_gui_tcb);
+    if ((uses[CM7] & uses[CM4]) != 0u || (uses[CM4] & USES_ONLY_ON_CM7) != 0u) {
+        printf("ASSERT SystemConfig.c: peripheral used on both cores, or on the wrong one\r\n");
+        OS_STOP();
+    }
 }

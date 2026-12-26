@@ -7,7 +7,7 @@
     { "name": "LED reported",         "type": "count",  "pattern": "^blink \\d+ @ \\d+ ms, LED=[01]$", "min": 13 },
     { "name": "1 s period",           "type": "period", "pattern": "^blink (?<n>\\d+) @ (?<t>\\d+) ms, LED=[01]$", "expected_ms": 1000, "tolerance_ms": 1, "min_samples": 12 },
     { "name": "LED toggles each 1 s", "type": "absent", "pattern": "^blink (\\d*[13579] @ \\d+ ms, LED=0|\\d*[02468] @ \\d+ ms, LED=1)$" },
-    { "name": "overruns reported",    "type": "count",  "pattern": "^overruns 1ms=\\d+ 10ms=\\d+ 100ms=\\d+ 1s=\\d+$", "min": 13 },
+    { "name": "overruns reported",    "type": "count",  "pattern": "^overruns 1ms=\\d+ 10ms=\\d+ 100ms=\\d+ 1s=\\d+( \\w+=\\d+)*$", "min": 13 },
     { "name": "no overruns",          "type": "absent", "pattern": "^overruns .*=[1-9]" }
   ]
 }

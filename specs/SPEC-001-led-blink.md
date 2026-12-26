@@ -7,8 +7,8 @@
 | Depends  | none |
 | HIL file | `specs/SPEC-001-led-blink.hil.json` |
 
-Since SPEC-004 the Cortex-M4 toggles the LED, not `App_Task1s()`, and `<t>` is the M4's time.
-The RTT lines and all criteria stay the same.
+Since SPEC-005 `App_Blink()` toggles the LED, on the core chosen in `SystemConfig.c`; `<t>` is that
+core's time. The line of R3 ends with one more counter, `Blink=<e>`. All criteria stay the same.
 
 ## Goal
 

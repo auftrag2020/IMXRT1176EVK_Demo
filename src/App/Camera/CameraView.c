@@ -4,10 +4,9 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "FreeRTOS.h"
-#include "task.h"
 #include "Camera.h"
 #include "Display.h"
+#include "Os.h"
 #include "Pxp.h"
 
 #define NO_PICTURE_MS 1000u
@@ -26,7 +25,7 @@ static uint16_t s_frame[2][DISPLAY_FRAME_BYTES / sizeof(uint16_t)];
 static uint32_t s_back; /* the frame that is not shown */
 static bool s_running;
 static bool s_no_picture;
-static TickType_t s_last_picture;
+static uint32_t s_last_picture;
 
 static void fill_back(uint16_t color)
 {
@@ -53,19 +52,19 @@ static void print_rate(void)
 {
     static uint32_t count;
     static uint32_t underruns;
-    static TickType_t start;
+    static uint32_t start;
     bool underrun = Display_Underrun();
 
     if (count > RATE_FRAMES) {
         return;
     }
     if (count == 0u) {
-        start = xTaskGetTickCount();
+        start = Os_TimeMs();
     } else if (underrun) {
         underruns++;
     }
     if (count == RATE_FRAMES) {
-        uint32_t ms = (uint32_t)(xTaskGetTickCount() - start) * portTICK_PERIOD_MS;
+        uint32_t ms = Os_TimeMs() - start;
         printf("CAM: %lu pictures in %lu ms, display underruns in %lu\r\n",
                (unsigned long)RATE_FRAMES, (unsigned long)ms, (unsigned long)underruns);
     }
@@ -89,7 +88,7 @@ void CameraView_Init(void)
     switch (Camera_Init()) {
     case CAMERA_OK:
         printf("CAM: OV5640 found\r\n");
-        s_last_picture = xTaskGetTickCount();
+        s_last_picture = Os_TimeMs();
         s_running = true;
         break;
     case CAMERA_NO_ANSWER:
@@ -113,12 +112,12 @@ void CameraView_Step(void)
 
     if (picture == NULL) {
         if (s_running && !s_no_picture &&
-            xTaskGetTickCount() - s_last_picture > pdMS_TO_TICKS(NO_PICTURE_MS)) {
+            Os_TimeMs() - s_last_picture > NO_PICTURE_MS) {
             s_no_picture = true;
             printf("CAM: no picture from the camera\r\n");
             show_color(COLOR_YELLOW);
         }
-        vTaskDelay(1);
+        Os_DelayMs(1u);
         return;
     }
 
@@ -132,6 +131,6 @@ void CameraView_Step(void)
     }
     show_back();
     s_no_picture = false;
-    s_last_picture = xTaskGetTickCount();
+    s_last_picture = Os_TimeMs();
     print_rate();
 }

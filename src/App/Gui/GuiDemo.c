@@ -14,7 +14,10 @@
 #include "SLIDER.h"
 #include "SPINBOX.h"
 #include "Display.h"
+#include "Os.h"
 #include "Touch.h"
+
+#define STEP_PAUSE_MS 10u /* between two touch readings */
 
 /* The demo was drawn for a small display; these factors enlarge it. */
 #define GUI_SCALE_FACTOR   0.8
@@ -300,6 +303,7 @@ void GuiDemo_Step(void)
     static GUI_PID_STATE touch; /* keeps the last position for the release event */
     bool was_pressed = (touch.Pressed != 0);
 
+    Os_DelayMs(STEP_PAUSE_MS);
     if (!s_running) {
         return;
     }

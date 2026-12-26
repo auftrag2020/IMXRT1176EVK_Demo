@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-extern void Reset_Handler(void);
+extern void cm7_Reset_Handler(void);
 extern const uint8_t dcd_data[]; /* dcd.c */
 
 #define FLASH_BASE 0x30000000u
@@ -119,7 +119,7 @@ __attribute__((section(".boot_ivt"), used))
 const BootIvt g_boot_ivt = {
     .ivt = {
         .header = 0x412000D1u,
-        .entry = Reset_Handler,
+        .entry = cm7_Reset_Handler,
         .dcd = dcd_data,
         .boot_data = &g_boot_ivt.boot_data,
         .self = &g_boot_ivt.ivt,

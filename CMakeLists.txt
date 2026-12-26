@@ -6,11 +6,10 @@ set(CMAKE_C_STANDARD 11)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(MCU_FLAGS -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard)
-set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176_cm7.ld)
 set(CM4_FLAGS -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
-set(CM4_LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176_cm4.ld)
+set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176.ld)
 
-# Every .c/.h under src/ is part of the build. (The second core's program is further down.) The list is re-scanned at each
+# Every .c/.h under src/ is part of the build. The list is re-scanned at each
 # configure; scripts/build.sh configures before every build, so adding or
 # moving files needs no edit here. (No CONFIGURE_DEPENDS: with Ninja it adds a
 # glob-check step that is counted in the [n/N] progress but never shown.)
@@ -55,16 +54,89 @@ check_include_rules(
 # portable/MemMang/heap_x.c are kept in the tree (static allocation only), so
 # don't copy other ports or heaps into src/ or they will be compiled too.
 
-add_executable(${PROJECT_NAME} ${APP_SOURCES})
+# ---- Which core is a file built for? ----
+# There is one program (.elf) for both cores. Its files are built in three ways:
+#
+#   M7      the default for what is not listed below: start-up, NXP drivers, emWin
+#   either  App and drivers: one copy in flash that both cores can run. It is built for the
+#           M4, whose instructions the M7 has too. Its variables are in the shared RAM.
+#   M4      the OS files, built a second time, and the files named cm4_*: they run from the M4's RAM
+#
+# Which core then runs a task is decided in src/Config/SystemConfig.c, not here.
+set(SRC ${CMAKE_SOURCE_DIR}/src)
+
+# App and drivers that use NXP drivers or emWin, which are made for the M7.
+set(M7_ONLY
+    ${SRC}/App/Camera/ ${SRC}/App/Gui/
+    ${SRC}/McuDrv/Camera/ ${SRC}/McuDrv/Clock/ ${SRC}/McuDrv/Cm4/ ${SRC}/McuDrv/Display/
+    ${SRC}/McuDrv/Nxp/ ${SRC}/McuDrv/Pxp/ ${SRC}/McuDrv/Touch/
+)
+set(EITHER_CORE_SOURCES
+    ${SRC}/Config/SystemConfig.c
+    ${SRC}/Os/Os.c
+    ${SRC}/Segger/rtt_cores.c
+    ${SRC}/Segger/rtt_printf.c
+)
+set(CM7_SOURCES "")
+set(CM4_SOURCES "")
+foreach(src IN LISTS APP_SOURCES)
+    get_filename_component(name ${src} NAME)
+    set(m7_only FALSE)
+    foreach(dir IN LISTS M7_ONLY)
+        string(FIND ${src} ${dir} pos)
+        if(pos EQUAL 0)
+            set(m7_only TRUE)
+        endif()
+    endforeach()
+
+    if(name MATCHES "^cm4_.*\\.c$")
+        list(APPEND CM4_SOURCES ${src})
+    elseif(src IN_LIST EITHER_CORE_SOURCES)
+        # listed above
+    elseif(src MATCHES "/src/(App|McuDrv)/.*\\.c$" AND NOT m7_only)
+        list(APPEND EITHER_CORE_SOURCES ${src})
+    else()
+        list(APPEND CM7_SOURCES ${src})
+        if(src MATCHES "/src/Os/.*\\.c$")
+            list(APPEND CM4_SOURCES ${src})
+        endif()
+    endif()
+endforeach()
+
+# The linker script finds the M4's files and those for either core by these target names.
+# The kernel's ARM_CM7 port fits the M4 too: both cores have the same instruction set,
+# interrupt controller and single-precision FPU registers. It only masks interrupts for a
+# few more cycles, for a fault of early M7 cores.
+add_library(for_cm4 OBJECT ${CM4_SOURCES})
+add_library(for_either_core OBJECT ${EITHER_CORE_SOURCES})
+add_executable(${PROJECT_NAME} ${CM7_SOURCES}
+    $<TARGET_OBJECTS:for_cm4> $<TARGET_OBJECTS:for_either_core>)
 set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX ".elf")
+target_compile_definitions(${PROJECT_NAME} PRIVATE CORE_CM7)
+target_compile_definitions(for_cm4 PRIVATE CORE_CM4)
+target_compile_options(${PROJECT_NAME} PRIVATE ${MCU_FLAGS})
+target_compile_options(for_cm4 PRIVATE ${CM4_FLAGS})
+target_compile_options(for_either_core PRIVATE ${CM4_FLAGS} -mtune=cortex-m7)
+set_source_files_properties(${SRC}/Os/FreeRTOS-Kernel/portable/GCC/ARM_CM7/r0p1/port.c
+    PROPERTIES COMPILE_DEFINITIONS OS_PORT_ASM_NAMES) # see os_core_names.h
 
 # Per-file build report: one OK / WARNING / ERROR line per .c, then the link result.
 set(BUILD_REPORT -DBR_ROOT=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/build_report.cmake --)
 set_target_properties(${PROJECT_NAME} PROPERTIES
-    C_COMPILER_LAUNCHER "${CMAKE_COMMAND};-DBR_MODE=compile;${BUILD_REPORT}"
     C_LINKER_LAUNCHER   "${CMAKE_COMMAND};-DBR_MODE=link;${BUILD_REPORT}"
 )
-target_include_directories(${PROJECT_NAME} PRIVATE ${APP_INCLUDE_DIRS})
+foreach(target ${PROJECT_NAME} for_cm4 for_either_core)
+    set_target_properties(${target} PROPERTIES
+        C_COMPILER_LAUNCHER "${CMAKE_COMMAND};-DBR_MODE=compile;${BUILD_REPORT}"
+    )
+    target_include_directories(${target} PRIVATE ${APP_INCLUDE_DIRS})
+    target_compile_options(${target} PRIVATE
+        -Wall -Wextra
+        -ffunction-sections -fdata-sections
+        $<$<CONFIG:Debug>:-Og -g3>
+        $<$<CONFIG:Release>:-O2 -g>
+    )
+endforeach()
 target_include_directories(${PROJECT_NAME} SYSTEM PRIVATE ${VENDOR_INCLUDE_DIRS})
 
 # Settings of the NXP drivers: chip, code in flash, SDRAM set up by the boot ROM (dcd.c).
@@ -83,14 +155,6 @@ set_source_files_properties(${NXP_SOURCES} PROPERTIES COMPILE_OPTIONS "-w")
 # emWin comes as a library only (built by NXP for the Cortex-M7, hard-float ABI).
 target_link_libraries(${PROJECT_NAME} PRIVATE ${EMWIN_DIR}/lib/libemWin_M7.a)
 
-target_compile_options(${PROJECT_NAME} PRIVATE
-    ${MCU_FLAGS}
-    -Wall -Wextra
-    -ffunction-sections -fdata-sections
-    $<$<CONFIG:Debug>:-Og -g3>
-    $<$<CONFIG:Release>:-O2 -g>
-)
-
 target_link_options(${PROJECT_NAME} PRIVATE
     ${MCU_FLAGS}
     -T${LINKER_SCRIPT}
@@ -102,72 +166,9 @@ target_link_options(${PROJECT_NAME} PRIVATE
 )
 set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${LINKER_SCRIPT})
 
-# ---- The program of the second core, the Cortex-M4 (src_cm4/) ----
-# Linked on its own, then put into the firmware above as data: the M7 copies it into the
-# M4's memory and starts the M4 (src/McuDrv/Cm4/Cm4.c). So there is still one .hex to flash.
-# It has its own FreeRTOS, built from the same kernel sources with src_cm4/FreeRTOSConfig.h.
-# The kernel's ARM_CM7 port fits the M4 too: both cores have the same instruction set,
-# interrupt controller and single-precision FPU registers. It only masks interrupts for a
-# few more cycles, for a fault of early M7 cores.
-set(CM4_DIR ${CMAKE_SOURCE_DIR}/src_cm4)
-set(KERNEL_DIR ${CMAKE_SOURCE_DIR}/src/Os/FreeRTOS-Kernel)
-set(KERNEL_PORT_DIR ${KERNEL_DIR}/portable/GCC/ARM_CM7/r0p1)
-file(GLOB_RECURSE CM4_SOURCES ${CM4_DIR}/*.c ${CM4_DIR}/*.h)
-check_include_rules(FILES ${CM4_SOURCES})
-
-add_executable(cm4 ${CM4_SOURCES}
-    ${CMAKE_SOURCE_DIR}/src/App/Led/Led.c
-    ${CMAKE_SOURCE_DIR}/src/McuDrv/Gpio/Gpio.c
-    ${KERNEL_DIR}/list.c
-    ${KERNEL_DIR}/queue.c
-    ${KERNEL_DIR}/tasks.c
-    ${KERNEL_PORT_DIR}/port.c
-)
-set_target_properties(cm4 PROPERTIES
-    SUFFIX ".elf"
-    C_COMPILER_LAUNCHER "${CMAKE_COMMAND};-DBR_MODE=compile;${BUILD_REPORT}"
-    C_LINKER_LAUNCHER   "${CMAKE_COMMAND};-DBR_MODE=link;${BUILD_REPORT}"
-    LINK_DEPENDS ${CM4_LINKER_SCRIPT}
-)
-target_include_directories(cm4 PRIVATE
-    ${CM4_DIR}
-    ${CMAKE_SOURCE_DIR}/src/App/Led
-    ${CMAKE_SOURCE_DIR}/src/McuDrv/Cm4
-    ${CMAKE_SOURCE_DIR}/src/McuDrv/Gpio
-    ${KERNEL_DIR}/include
-    ${KERNEL_PORT_DIR}
-)
-target_compile_options(cm4 PRIVATE
-    ${CM4_FLAGS}
-    -Wall -Wextra
-    -ffunction-sections -fdata-sections
-    $<$<CONFIG:Debug>:-Og -g3>
-    $<$<CONFIG:Release>:-O2 -g>
-)
-target_link_options(cm4 PRIVATE
-    ${CM4_FLAGS}
-    -T${CM4_LINKER_SCRIPT}
-    -nostartfiles
-    --specs=nano.specs --specs=nosys.specs
-    -Wl,--gc-sections
-    -Wl,-Map=cm4.map,--cref
-    -Wl,--print-memory-usage
-)
-
-set(CM4_BIN ${CMAKE_BINARY_DIR}/cm4.bin)
-add_custom_command(OUTPUT ${CM4_BIN}
-    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:cm4> ${CM4_BIN}
-    DEPENDS cm4
-    COMMENT "Creating cm4.bin"
-    VERBATIM
-)
-target_sources(${PROJECT_NAME} PRIVATE ${CM4_DIR}/cm4_image.S)
-set_source_files_properties(${CM4_DIR}/cm4_image.S PROPERTIES
-    COMPILE_DEFINITIONS "CM4_IMAGE_BIN=\"${CM4_BIN}\""
-    OBJECT_DEPENDS ${CM4_BIN}
-)
-
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} "-DOBJECTS=$<JOIN:$<TARGET_OBJECTS:for_cm4>,@>"
+            -P ${CMAKE_SOURCE_DIR}/cmake/check_core_names.cmake
     COMMAND ${CMAKE_OBJCOPY} -O ihex   $<TARGET_FILE:${PROJECT_NAME}> ${PROJECT_NAME}.hex
     COMMAND ${CMAKE_SIZE} $<TARGET_FILE:${PROJECT_NAME}>
     VERBATIM
