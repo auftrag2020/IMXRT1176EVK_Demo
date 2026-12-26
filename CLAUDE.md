@@ -11,11 +11,13 @@ done, and its `.hil.json` file is how the board proves it.
 
 - Board: NXP i.MX RT1170 EVK, **MIMXRT1176**, Cortex-M7 core at 996 MHz (NXP's clock setup).
   The Cortex-M4 core is unused.
-- Code runs in place from QSPI flash (`0x30000000`); data is in DTCM (256 KB), only the display's
-  frame buffers are in the SDRAM (64 MB, section `.sdram`), which the boot ROM sets up (`dcd.c`).
-- Display on J48, chosen by `DEMO_PANEL` in `src/Config/DisplayConfig.h`.
+- Code runs in place from QSPI flash (`0x30000000`); data is in DTCM (256 KB), only the
+  frame buffers of display and camera are in the SDRAM (64 MB, section `.sdram`), which the boot ROM sets up (`dcd.c`).
+- Display on J48, camera (OV5640) on J2. `src/Config/DisplayConfig.h` has the display type
+  (`DEMO_PANEL`) and what is shown (`DEMO_SCREEN`: 0 = camera, 1 = GUI).
 - User LED (green, D6): pad GPIO_AD_04 = GPIO9_IO03, high = on. Red user LED (D34): pad
-  GPIO_AD_26 = GPIO9_IO25, high = on; switched off at start.
+  GPIO_AD_26 = GPIO9_IO25, high = on; switched off at start. The pad is also the
+  camera's power-down (high = camera off): keep it low.
 - Toolchain: Arm GNU Toolchain 14.2.Rel1, CMake + Ninja, from `toolchain/`
   (`./scripts/setup_linux.sh`, not in git). On Windows `build.ps1` and `flash.ps1` use the
   installed tools (see README.md); the HIL gate and monitor are Linux only.
@@ -45,10 +47,10 @@ A HIL exit code 2 (no probe, no power) is an environment problem: report it, nev
 ## Coding rules
 
 - C11, bare-metal registers. Take addresses and bits from the reference manual or NXP's device
-  header, never from memory. **NXP SDK and CMSIS only for the display, touch and clock setup**
+  header, never from memory. **NXP SDK and CMSIS only for camera, display, touch and clock setup**
   (`src/McuDrv/Nxp`, see its README.md) and emWin for the GUI (`src/Segger/emWin`). Do not edit
   these files, and use them only from `McuDrv/` drivers and `App/Gui/`.
-- Only the GUI task (`src/Os/os_tasks.c`, lowest priority) calls emWin, display and touch.
+- Only the GUI task (`src/Os/os_tasks.c`, lowest priority) calls emWin, display, touch and camera.
 - **Static allocation only.** No `malloc`, no FreeRTOS dynamic APIs. printf comes from
   `src/Segger/rtt_printf.c` (no `%f`).
 - Every `.c`/`.h` under `src/` is built. Include project headers **by bare name**, and keep

@@ -1,14 +1,32 @@
 # i.MX RT1176 EVK demo
 
-GUI demo and LED blink for the NXP i.MX RT1170 EVK (MIMXRT1176, Cortex-M7 core). Same
+Live camera picture, GUI demo and LED blink for the NXP i.MX RT1170 EVK (MIMXRT1176, Cortex-M7 core). Same
 structure as the STM32F407_Eval project: FreeRTOS V11.3.3 with static allocation only,
-bare-metal registers. Only the display, touch and clock setup use NXP SDK drivers, and the
+bare-metal registers. Only the camera, display, touch and clock setup use NXP SDK drivers, and the
 GUI uses the emWin library.
 
 The user LED (pad GPIO_AD_04) toggles once per second, and each toggle prints a heartbeat
 over RTT (`blink N @ T ms, LED=1`). The core runs at 996 MHz.
 
+## Camera
+
+The display shows the live picture of the OV5640 camera on J2 (1280 x 720, 30 pictures per
+second). `CAMERA_ROTATION` in `src/Config/DisplayConfig.h` turns it the other way round if it is
+upside down. Instead of a picture the display can show one colour:
+
+| Colour | Meaning |
+|--------|---------|
+| red | no camera found, or not an OV5640 |
+| yellow | camera found, but no picture arrives |
+| blue | setup error in the chip |
+
+The reason is also printed over RTT (`CAM: ...`); `.\scripts\check.ps1` shows it.
+The red LED shares its pad with the camera's power-down, so it must stay off.
+
 ## Display
+
+**Camera or GUI:** `DEMO_SCREEN` in `src/Config/DisplayConfig.h` selects what is shown,
+0 = camera, 1 = GUI.
 
 The GUI is NXP's emWin demo (`example/evkmimxrt1170_emwin_gui_demo_cm7`): two pages with
 buttons, sliders and shapes, used by touch. Connect the display to J48.
@@ -98,8 +116,8 @@ The boot ROM reads two blocks from flash (`src/Startup/boot_header.c`), then jum
 | `0x30001000` | image vector table: where to start, and the SDRAM setup (`dcd.c`) that the boot ROM runs first |
 | `0x30002000` | interrupt vectors, then the code, run in place |
 
-Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB), the two frame buffers of
-the display in the external SDRAM (`0x80000000`, 64 MB).
+Data, stacks and the RTT buffer are in DTCM (`0x20000000`, 256 KB), the frame buffers of
+display and camera in the external SDRAM (`0x80000000`, 64 MB).
 
 ## Layout
 
@@ -107,10 +125,10 @@ the display in the external SDRAM (`0x80000000`, 64 MB).
 linker/MIMXRT1176_cm7.ld      memory map
 src/Startup/                  boot header; vectors, watchdogs, MPU, cache, .data/.bss
 src/main.c                    init, create tasks, start scheduler
-src/App/                      App_Task1ms/10ms/100ms/1s bodies, user LED, GUI demo (Gui/)
-src/McuDrv/                   clock, GPIO, display and touch drivers; Nxp/ has the SDK files they use
+src/App/                      App_Task1ms/10ms/100ms/1s bodies, user LED, camera view (Camera/), GUI demo (Gui/)
+src/McuDrv/                   clock, GPIO, camera, display, PXP and touch drivers; Nxp/ has the SDK files they use
 src/Os/                       periodic tasks, GUI task, FreeRTOS hooks, FreeRTOS kernel (ARM_CM7 port)
-src/Config/                   FreeRTOS configuration, display type
+src/Config/                   FreeRTOS configuration, display type, what is shown
 src/Segger/                   RTT output and printf, emWin library
 docs/                         diagrams (boot sequence as SVG and PNG)
 example/                      NXP SDK demos, design reference only, not built

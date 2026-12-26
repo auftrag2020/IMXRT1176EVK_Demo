@@ -8,7 +8,8 @@
 void Led_Init(void)
 {
     Gpio_InitOutput(LED_PIN, 0u);
-    Gpio_InitOutput(RED_LED_PIN, 0u); /* unused; the pad's default pull-up lights it */
+    Gpio_InitOutput(RED_LED_PIN, 0u); /* off, and stays off: high would also
+                                         * switch the camera off (Camera.c) */
 }
 
 void Led_Set(uint32_t on)

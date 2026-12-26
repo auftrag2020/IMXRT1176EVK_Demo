@@ -2,7 +2,7 @@
 
 | Field    | Value |
 |----------|-------|
-| Status   | Implemented; not yet verified on the board |
+| Status   | Picture confirmed on the board by Siwei; HIL gate not run. Needs `DEMO_SCREEN` 1 |
 | Owner    | Siwei |
 | Depends  | SPEC-001 |
 | HIL file | `specs/SPEC-002-gui-demo.hil.json` |

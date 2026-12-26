@@ -21,6 +21,7 @@ void PendSV_Handler(void)     __attribute__((weak, alias("Default_Handler")));
 void SysTick_Handler(void)    __attribute__((weak, alias("Default_Handler")));
 void eLCDIF_IRQHandler(void)  __attribute__((weak, alias("Default_Handler")));
 void LCDIFv2_IRQHandler(void) __attribute__((weak, alias("Default_Handler")));
+void CSI_IRQHandler(void)     __attribute__((weak, alias("Default_Handler")));
 
 /* 16 core vectors + 218 i.MX RT1176 IRQs. Unused IRQs go to Default_Handler. */
 #define NUM_IRQS 218
@@ -41,7 +42,8 @@ const void *const g_vectors[16 + NUM_IRQS] = {
     [16 ... 16 + 53] = Default_Handler,
     [16 + 54] = eLCDIF_IRQHandler,  /* display, whichever controller is used */
     [16 + 55] = LCDIFv2_IRQHandler,
-    [16 + 56 ... 16 + NUM_IRQS - 1] = Default_Handler,
+    [16 + 56] = CSI_IRQHandler,     /* camera */
+    [16 + 57 ... 16 + NUM_IRQS - 1] = Default_Handler,
 };
 
 /* r points to the CS, CNT and TOVAL registers of an RTWDOG. */

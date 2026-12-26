@@ -4,11 +4,13 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "App.h"
+#include "CameraView.h"
+#include "DisplayConfig.h"
 #include "GuiDemo.h"
 
 #define OS_TASK_STACK_WORDS 256u
 
-/* The GUI only gets the time the periodic tasks leave over. */
+/* The display only gets the time the periodic tasks leave over. */
 #define GUI_TASK_STACK_WORDS 2048u
 #define GUI_TASK_PRIORITY    (tskIDLE_PRIORITY + 1)
 #define GUI_TASK_PAUSE_MS    10u
@@ -56,11 +58,20 @@ static void PeriodicTask(void *arg)
 static void GuiTask(void *arg)
 {
     (void)arg;
+#if DEMO_SCREEN == 0
+    CameraView_Init();
+    for (;;) {
+        CameraView_Step(); /* waits for the next picture */
+    }
+#elif DEMO_SCREEN == 1
     GuiDemo_Init();
     for (;;) {
         GuiDemo_Step();
         vTaskDelay(pdMS_TO_TICKS(GUI_TASK_PAUSE_MS));
     }
+#else
+#error "DEMO_SCREEN must be 0 or 1 (DisplayConfig.h)"
+#endif
 }
 
 void Os_CreateTasks(void)

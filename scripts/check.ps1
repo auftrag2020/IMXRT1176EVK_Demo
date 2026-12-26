@@ -38,10 +38,22 @@ $build = Join-Path (Split-Path -Parent $PSScriptRoot) "build"
 New-Item -ItemType Directory -Force $build | Out-Null
 $log = Join-Path $build "check.log"
 $cmds = [IO.Path]::GetTempFileName()
+
+# The firmware's printf text waits in RAM (rtt.c) until a debugger reads it. Without one
+# the buffer keeps the first 1024 characters, so the start-up messages are there.
+$text = [IO.Path]::GetTempFileName()
+$map = Join-Path $build "debug\imxrt1176_blinky.map"
+if ((Test-Path $map) -and ((Get-Content -Raw $map) -match '\.bss\.s_up_buf\s+(0x[0-9a-fA-F]+)\s+0x400\s')) {
+    $commands = @("savebin `"$text`", $($Matches[1]), 0x400") + $commands
+}
 try {
     $commands | Set-Content -Encoding ascii $cmds
     & $jlink -NoGui 1 -ExitOnError 0 -AutoConnect 1 -Device MIMXRT1176xxxA_M7 -If SWD -Speed $Speed -CommandFile $cmds |
         Tee-Object -FilePath $log
+    if ((Get-Item $text).Length -gt 0) {
+        $printed = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($text)).Trim([char]0)
+        "", "Printed by the firmware:", $printed | Tee-Object -FilePath $log -Append
+    }
 } finally {
-    Remove-Item $cmds -ErrorAction SilentlyContinue
+    Remove-Item $cmds, $text -ErrorAction SilentlyContinue
 }
