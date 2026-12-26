@@ -10,7 +10,8 @@ done, and its `.hil.json` file is how the board proves it.
 ## Target and toolchain
 
 - Board: NXP i.MX RT1170 EVK, **MIMXRT1176**, Cortex-M7 core at 996 MHz (NXP's clock setup).
-  The Cortex-M4 core is unused.
+  The Cortex-M4 core (392.7 MHz) runs its own small program, `src_cm4/`, with its own FreeRTOS: it
+  blinks the user LED. The M7 loads and starts it (`Cm4_Start()`, `docs/dual-core-startup.svg`).
 - Code runs in place from QSPI flash (`0x30000000`); data is in DTCM (256 KB), only the
   frame buffers of display and camera are in the SDRAM (64 MB, section `.sdram`), which the boot ROM sets up (`dcd.c`).
 - Display on J48, camera (OV5640) on J2. `src/Config/DisplayConfig.h` has the display type
@@ -53,12 +54,15 @@ A HIL exit code 2 (no probe, no power) is an environment problem: report it, nev
 - Only the GUI task (`src/Os/os_tasks.c`, lowest priority) calls emWin, display, touch and camera.
 - **Static allocation only.** No `malloc`, no FreeRTOS dynamic APIs. printf comes from
   `src/Segger/rtt_printf.c` (no `%f`).
+- Two programs, one `.hex`: `src/` is the M7's, `src_cm4/` the M4's (see `CMakeLists.txt`). They share
+  only `Cm4Shared.h`. The M4 sets up no clocks or pins and has no RTT output; its faults must loop,
+  never `bkpt` (without a debugger that locks up the M4).
 - Every `.c`/`.h` under `src/` is built. Include project headers **by bare name**, and keep
   header names unique; `cmake/include_rules.cmake` enforces this.
 - Layering: `App/` -> `McuDrv/` -> registers. `Os/` owns tasks. App code never touches registers.
 - Periodic work goes into `App_Task1ms/10ms/100ms/1s()` (`src/App/App.c`). Change task periods
   and priorities (`src/Os/os_tasks.c`) only if a spec says so.
-- The MPU forbids all memory except DTCM, flash, SDRAM and `0x40000000..0x40FFFFFF`. To use other
+- The MPU forbids all memory except DTCM, flash, SDRAM, the M4's memory (`0x20200000`, 256 KB) and `0x40000000..0x40FFFFFF`. To use other
   memory, add a region in `src/Startup/startup.c`.
 - Changing `src/Startup/boot_header.c` or the linker script can stop the board from booting:
   only do it when a spec asks for it.

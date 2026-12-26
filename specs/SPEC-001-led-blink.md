@@ -7,6 +7,9 @@
 | Depends  | none |
 | HIL file | `specs/SPEC-001-led-blink.hil.json` |
 
+Since SPEC-004 the Cortex-M4 toggles the LED, not `App_Task1s()`, and `<t>` is the M4's time.
+The RTT lines and all criteria stay the same.
+
 ## Goal
 
 Prove that the firmware boots from the EVK's flash and that FreeRTOS runs its tasks on time.

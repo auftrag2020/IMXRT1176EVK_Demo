@@ -75,7 +75,7 @@ function Format-BuildLine {
 
         # Nothing changed since the last build: say so, and when that build was.
         if ($line -eq 'ninja: no work to do.') {
-            $elf = Get-ChildItem "build\$Preset\*.elf" -ErrorAction SilentlyContinue | Select-Object -First 1
+            $elf = Get-ChildItem "build\$Preset\imxrt1176_blinky.elf" -ErrorAction SilentlyContinue | Select-Object -First 1
             $when = if ($elf) { " (last built $($elf.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')))" } else { "" }
             Write-Host "[OK] " -NoNewline -ForegroundColor Green
             Write-Host "Up to date: no source changed since the last build$when. Use -r to rebuild all."

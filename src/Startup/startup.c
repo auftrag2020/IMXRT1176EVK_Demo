@@ -105,7 +105,8 @@ static void mpu_init(void)
     MPU_REGION(2u, 0x30000000u, AP_RO | NORMAL_WT, 24u);           /* flash 16 MB */
     MPU_REGION(3u, 0x40000000u, XN | AP_RW | DEVICE, 24u);         /* peripherals */
     MPU_REGION(4u, 0x80000000u, XN | AP_RW | NORMAL_NOCACHE, 26u); /* SDRAM 64 MB */
-    for (uint32_t n = 5u; n < 16u; n++) {                          /* unused */
+    MPU_REGION(5u, 0x20200000u, XN | AP_RW | NORMAL_NOCACHE, 18u); /* the M4's memory 256 KB */
+    for (uint32_t n = 6u; n < 16u; n++) {                          /* unused */
         REG32(0xE000ED98) = n;
         REG32(0xE000EDA0) = 0u;
     }

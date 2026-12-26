@@ -7,8 +7,10 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(MCU_FLAGS -mcpu=cortex-m7 -mthumb -mfpu=fpv5-d16 -mfloat-abi=hard)
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176_cm7.ld)
+set(CM4_FLAGS -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
+set(CM4_LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/MIMXRT1176_cm4.ld)
 
-# Every .c/.h under src/ is part of the build. The list is re-scanned at each
+# Every .c/.h under src/ is part of the build. (The second core's program is further down.) The list is re-scanned at each
 # configure; scripts/build.sh configures before every build, so adding or
 # moving files needs no edit here. (No CONFIGURE_DEPENDS: with Ninja it adds a
 # glob-check step that is counted in the [n/N] progress but never shown.)
@@ -99,6 +101,71 @@ target_link_options(${PROJECT_NAME} PRIVATE
     -Wl,--print-memory-usage
 )
 set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${LINKER_SCRIPT})
+
+# ---- The program of the second core, the Cortex-M4 (src_cm4/) ----
+# Linked on its own, then put into the firmware above as data: the M7 copies it into the
+# M4's memory and starts the M4 (src/McuDrv/Cm4/Cm4.c). So there is still one .hex to flash.
+# It has its own FreeRTOS, built from the same kernel sources with src_cm4/FreeRTOSConfig.h.
+# The kernel's ARM_CM7 port fits the M4 too: both cores have the same instruction set,
+# interrupt controller and single-precision FPU registers. It only masks interrupts for a
+# few more cycles, for a fault of early M7 cores.
+set(CM4_DIR ${CMAKE_SOURCE_DIR}/src_cm4)
+set(KERNEL_DIR ${CMAKE_SOURCE_DIR}/src/Os/FreeRTOS-Kernel)
+set(KERNEL_PORT_DIR ${KERNEL_DIR}/portable/GCC/ARM_CM7/r0p1)
+file(GLOB_RECURSE CM4_SOURCES ${CM4_DIR}/*.c ${CM4_DIR}/*.h)
+check_include_rules(FILES ${CM4_SOURCES})
+
+add_executable(cm4 ${CM4_SOURCES}
+    ${CMAKE_SOURCE_DIR}/src/App/Led/Led.c
+    ${CMAKE_SOURCE_DIR}/src/McuDrv/Gpio/Gpio.c
+    ${KERNEL_DIR}/list.c
+    ${KERNEL_DIR}/queue.c
+    ${KERNEL_DIR}/tasks.c
+    ${KERNEL_PORT_DIR}/port.c
+)
+set_target_properties(cm4 PROPERTIES
+    SUFFIX ".elf"
+    C_COMPILER_LAUNCHER "${CMAKE_COMMAND};-DBR_MODE=compile;${BUILD_REPORT}"
+    C_LINKER_LAUNCHER   "${CMAKE_COMMAND};-DBR_MODE=link;${BUILD_REPORT}"
+    LINK_DEPENDS ${CM4_LINKER_SCRIPT}
+)
+target_include_directories(cm4 PRIVATE
+    ${CM4_DIR}
+    ${CMAKE_SOURCE_DIR}/src/App/Led
+    ${CMAKE_SOURCE_DIR}/src/McuDrv/Cm4
+    ${CMAKE_SOURCE_DIR}/src/McuDrv/Gpio
+    ${KERNEL_DIR}/include
+    ${KERNEL_PORT_DIR}
+)
+target_compile_options(cm4 PRIVATE
+    ${CM4_FLAGS}
+    -Wall -Wextra
+    -ffunction-sections -fdata-sections
+    $<$<CONFIG:Debug>:-Og -g3>
+    $<$<CONFIG:Release>:-O2 -g>
+)
+target_link_options(cm4 PRIVATE
+    ${CM4_FLAGS}
+    -T${CM4_LINKER_SCRIPT}
+    -nostartfiles
+    --specs=nano.specs --specs=nosys.specs
+    -Wl,--gc-sections
+    -Wl,-Map=cm4.map,--cref
+    -Wl,--print-memory-usage
+)
+
+set(CM4_BIN ${CMAKE_BINARY_DIR}/cm4.bin)
+add_custom_command(OUTPUT ${CM4_BIN}
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:cm4> ${CM4_BIN}
+    DEPENDS cm4
+    COMMENT "Creating cm4.bin"
+    VERBATIM
+)
+target_sources(${PROJECT_NAME} PRIVATE ${CM4_DIR}/cm4_image.S)
+set_source_files_properties(${CM4_DIR}/cm4_image.S PROPERTIES
+    COMPILE_DEFINITIONS "CM4_IMAGE_BIN=\"${CM4_BIN}\""
+    OBJECT_DEPENDS ${CM4_BIN}
+)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_OBJCOPY} -O ihex   $<TARGET_FILE:${PROJECT_NAME}> ${PROJECT_NAME}.hex
