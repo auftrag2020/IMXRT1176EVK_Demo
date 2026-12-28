@@ -1,0 +1,6515 @@
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                    ly
+                                                                                 On
+                                                                     D
+                                                                   BY
+         OV5640 Auto Focus Camera Module Application Notes
+                                  (with DVP Interface)
+
+
+
+
+                                                          for
+                                                 al
+                                              nti
+                                         de
+                                  nfi
+                           Co
+
+
+
+
+                                  Last Modified: Nov. 4th, 2011
+                                    Document Revision: 2.13
+                   on
+
+
+
+
+OmniVision Technologies, Inc. reserves the right to make changes without further notice to
+          isi
+
+
+
+
+any product herein to improve reliability, function or design. OmniVision does not assume
+any liability arising out of the application or use of any project, circuit described herein;
+        iV
+
+
+
+
+neither does it convey any license under its patent nor the right of others.
+
+This document contains information of a proprietary nature. None of this information shall be
+   n
+
+
+
+
+divulged to persons other than OmniVision Technologies, Inc. employee authorized by the nature of
+their duties to receive such information, or individuals or organizations authorized by OmniVision
+Om
+
+
+
+
+Technologies, Inc.
+
+
+
+1                                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+内容目录
+
+
+
+
+                                                                                                                             ly
+1. Overview of OV5640 Application....................................................................................................4
+2. Hardware Design..............................................................................................................................5
+
+
+
+
+                                                                                                                          On
+   2.1 OV5640 Camera Module Reference Design.............................................................................5
+   2.2 Host Interface.............................................................................................................................6
+      2.1.1 Pin Definition.....................................................................................................................6
+   2.2 Power Supply.............................................................................................................................6
+
+
+
+
+                                                                                                       D
+      2.2.1 Host used 1.8V IO and OV5640 uses 1.8V IO..................................................................7
+      2.2.2 Host used 2.8V IO and OV5640 uses 1.8V IO..................................................................7
+
+
+
+
+                                                                                                     BY
+      2.2.3 Host used 2.8V IO and OV5640 uses 1.8V IO..................................................................8
+   2.3 Deal with Lens...........................................................................................................................9
+      2.3.1 Light fall off.......................................................................................................................9
+      2.3.2 Dark corner........................................................................................................................9
+      2.3.3 Resolution..........................................................................................................................9
+
+
+
+
+                                                                                        for
+      2.3.4 Optical contrast..................................................................................................................9
+      2.3.5 Lens Cover.........................................................................................................................9
+      2.3.6 Lens Correction..................................................................................................................9
+         2.3.6.1 Lens Correction:.........................................................................................................9
+                                                                         al
+         2.3.6.2 Lens Correction: ........................................................................................................9
+3. Hardware Operation.......................................................................................................................10
+   3.1 Operation Modes......................................................................................................................10
+                                                                      nti
+      3.1.1 Power Up..........................................................................................................................10
+      3.1.2 Power Down.....................................................................................................................11
+      3.1.3 Wake up from Power down..............................................................................................11
+                                                             de
+
+      3.1.4 Power OFF ......................................................................................................................11
+      3.1.5 Hardware Reset................................................................................................................12
+   3.2 Operations................................................................................................................................12
+                                                   nfi
+
+
+
+      3.2.1 OV5640 single camera, cut of power when not used.......................................................12
+      3.2.2 OV5640 single camera, power down when not used.......................................................12
+      3.2.3 OV5640 with other camera, cut off power when not used..............................................12
+                                         Co
+
+
+
+
+      3.2.4 OV5640 with other camera, power down when not used................................................13
+      3.2.5 OV5640 share I2C bus with other devices.......................................................................13
+4. Software Operation.........................................................................................................................14
+   4.1 YCbCr/Compression Reference Settings.................................................................................14
+                              on
+
+
+
+
+      4.1.1 Initial Setting....................................................................................................................14
+      4.1.2 VGA Preview...................................................................................................................19
+      4.1.3 800x480 Preview..............................................................................................................20
+              isi
+
+
+
+
+      4.1.4 854x480 Preview..............................................................................................................21
+      4.1.5 720p Video.......................................................................................................................23
+      4.1.6 5M YCbCr Capture..........................................................................................................24
+            iV
+
+
+
+
+      4.1.7 5M JPEG Capture............................................................................................................25
+   4.2 Signal Polarity..........................................................................................................................28
+   4.3 Drive Capability.......................................................................................................................28
+   n
+
+
+
+
+   4.4 I/O Control...............................................................................................................................28
+   4.5 YUV Sequence ........................................................................................................................29
+Om
+
+
+
+
+   4.6 Mirror and Flip.........................................................................................................................29
+   4.7 Test Pattern...............................................................................................................................31
+
+
+2                                                                                                                 Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+  4.8 Remove Light Band.................................................................................................................31
+
+
+
+
+                                                                                                                            ly
+  4.9 User Interface Functions..........................................................................................................32
+     4.9.1 Brightness.........................................................................................................................32
+     4.9.2 Contrast............................................................................................................................33
+
+
+
+
+                                                                                                                         On
+     4.9.3 Saturation.........................................................................................................................34
+     4.9.4 EV....................................................................................................................................37
+     4.9.5 Light Mode.......................................................................................................................38
+     4.9.6 Special Effects..................................................................................................................39
+
+
+
+
+                                                                                                      D
+     4.9.7 Night Mode......................................................................................................................41
+     4.7.8 Banding Filter Selection...................................................................................................41
+
+
+
+
+                                                                                                    BY
+  4.10 Auto Focus.............................................................................................................................42
+     4.10.1 Embedded Auto Focus Solution....................................................................................42
+     4.10.2 I2C Commands for Auto Focus.....................................................................................42
+     4.10.3 AF Sequence .................................................................................................................43
+     4.10.4 Download firmware......................................................................................................43
+
+
+
+
+                                                                                        for
+     4.10.5 Auto focus.....................................................................................................................43
+     4.10.6 Release Focus................................................................................................................43
+  4.11 Capture Sequence...................................................................................................................43
+     4.11.1 Shutter............................................................................................................................43
+                                                                        al
+     4.11.2 Gain................................................................................................................................44
+     4.11.3 Dummy Lines and Dummy Pixels.................................................................................44
+                                                                     nti
+     4.11.4 Capture Sequence...........................................................................................................44
+        4.11.4.1 Auto Focus..............................................................................................................44
+        4.11.4.2 Read Preview Registers..........................................................................................44
+        4.11.4.3 Change Resolution to Capture................................................................................44
+                                                             de
+
+        4.11.4.4 Read Capture Register Values................................................................................44
+        4.11.4.5 Preview Gain/Exposure to Capture/Gain Exposure...............................................45
+                                                   nfi
+
+
+
+        4.11.4.6 Gain to Exposure and Capture Banding Filter.......................................................45
+        4.11.4.7 Write gain/exposure value......................................................................................45
+        4.11.4.8 Capture...................................................................................................................46
+        4.11.4.9 Back to Preview......................................................................................................46
+                                         Co
+
+
+
+
+  4.12 Scale and Zoom.....................................................................................................................46
+     4.12.1 Scale...............................................................................................................................46
+     4.12.2 Digital Zoom..................................................................................................................47
+Appendix I Sample Code of Camera Driver......................................................................................49
+                             on
+
+
+
+
+Revision History.................................................................................................................................63
+              isi
+   n        iV
+Om
+
+
+
+
+3                                                                                                                Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                ly
+1. Overview of OV5640 Application
+ OV5640 is a 1/4 inch high performance 5M camera supporting both DVP and MIPI interface. This
+
+
+
+
+                                                                             On
+document focus on DVP interface application of OV5640. For MIPI interface application of
+OV5640, please read “OV5640 Camera Module Application Notes (with MIPI interface)”
+ OV5640 could be used as
+
+
+
+
+                                                                  D
+    5M Main Camera for Cellular Phone Applications
+    5M Main Camera for Tablet Applications
+
+
+
+
+                                                                BY
+                                                       for
+                                                al
+                                             nti
+                                       de
+                                nfi
+                           Co
+                   on
+         isi
+   n   iV
+Om
+
+
+
+
+4                                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                 ly
+2. Hardware Design
+
+
+
+
+                                                                              On
+2.1 OV5640 Camera Module Reference Design
+
+
+
+
+                                                                  D
+                                                                BY
+                                                           for
+                                                  al
+                                               nti
+                                         de
+
+Note:
+    1. PWND, active HIGH as DOVDD to power down OV5640, should be connected to ground
+                                   nfi
+
+
+
+       outside of module if unused
+    2. RESETB. Active LOW to reset OV5640, should be connected to DOVDD outside of
+       module if unused
+                            Co
+
+
+
+
+    3. AVDD is 2.6-3.0V of sensor analog power (clean). 2.8V is recommended. AVDD must be
+       2.5V+-5% for OTP write, and OTP read does not have such requirement
+    4. DVDD is 1.5V±5% of sensor digital power(clean). Using the internal DVDD regulator is
+                    on
+
+
+
+
+       strongly recommended
+    5. DOVDD. 1.8V recommended is 1.7V-3.0V of sensor digital IO power(clean)
+          isi
+
+
+
+
+    6. sensor AGND and DGND should be separated and connected to a single point outside PCB,
+       Do not connect inside module
+        iV
+
+
+
+
+    7. Capacitors should be close to the related sensor pins
+    8. D[9:0] is sensor 10 bit RGB RAW output. D[9:2] is sensor 8-bit YUV/RGB Compress
+   n
+
+
+
+
+       output
+Om
+
+
+
+
+5                                                                        Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                     ly
+2.2 Host Interface
+
+
+
+
+                                                                                  On
+2.1.1 Pin Definition
+
+ The video port of OV5640 has 10-bit, D[9:0]. For 10-bit RGB raw output, please use D[9:0]. For
+8-bit YCbCr or 8-bit RGB raw or 8-bit RGB 565 output, please use D[9:2].
+
+
+
+
+                                                                      D
+ The Href and Hsync signal is on the same pin – Href. The function of this pin could be selected by
+SCCB setting.
+
+
+
+
+                                                                    BY
+ The SIO_C and SIO_D bus should have external pull up resistors, the typical value of the pull up
+resistors is 5.1K.
+ RESET# is active low with internal pull-up resistor. Reset# should be controlled by backend chip
+for proper power up sequence.
+
+
+
+
+                                                           for
+ PWDN is active high with internal pull-down resistor. PWDN should be controlled by backend
+chip for proper power up sequence.
+
+2.2 Power Supply                                  al
+ If DOVDD of OV5650 is 1.8V, then DVDD is generated by internal regulator of OV5640. So 2
+                                               nti
+regulators should be used to supply powers to OV5640.
+                                         de
+                                  nfi
+                           Co
+                    on
+          isi
+   n    iV
+Om
+
+
+
+
+6                                                                            Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                          ly
+2.2.1 Host used 1.8V IO and OV5640 uses 1.8V IO
+
+
+
+
+                                                                                       On
+                                                                          D
+                                                                        BY
+                                                               for
+2.2.2 Host used 2.8V IO and OV5640 uses 1.8V IO
+                                                     al
+                                                  nti
+  However, for some legacy phones or baseband chips, they only accepts 2.8V IO signals, for this
+kind of application, we suggest 5640 use 1.8V with level shift in between 5640 and host for all
+video signals.
+                                            de
+                                     nfi
+                             Co
+                     on
+           isi
+         iV
+
+
+
+
+    In this case, 5640 works in the 1.8V IO, and host works in required 2.8V IO. For this case:
+   n
+
+
+
+
+    1) OV5640 output pins (HREF/HSYNC, VSYNC, DATA0~9, PCLK, FREX, STROBE,
+Om
+
+
+
+
+       GPIO1~2) are tri-state when sensor is in standby mode (PWDN pin is high). Please make
+       sure that it would not cause any problem(current leak) for other devices’ input. You may put
+       10kohm pull-down resistor on all tri-state pins if tri-state is an issue for level-shifter or host
+
+7                                                                                Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+        chip.
+
+
+
+
+                                                                                        ly
+    2) Add level-shifter for all video signals -- HREF/HSYNC, VSYNC, DATA0~9, PCLK.
+    3) Sensor SCL and SDA can tolerance high voltage. So it is no problem for 5640 to use 1.8V
+        IO and I2C pull up resistors connect to 2.8V.
+
+
+
+
+                                                                                     On
+    4) Sensor PWDN and XCLK are no problem for 2.8V signal. PWDN can directly connect to
+        2.8V for sensor power down. If has extra level shift pins, add level shift for these two pins
+        as well.
+    5) For RESETB pin, please don’t provide 2.8V signal since 5640 has internal pull-up resistor
+
+
+
+
+                                                                        D
+        to IO power. If provide 2.8V signal on this pin, it will cause power leak (from 2.8V signal to
+        the sensor 1.8V IO power through the pull-up resistor and diode). Here are some solutions.
+
+
+
+
+                                                                      BY
+     a) Host drive this pin to low for reset mode, and change it to floating/input in operating
+     mode and let sensor internal pull-up resistor to drive high (1.8V).
+     b) Add level-shifter for RESETB as well.
+
+ If DOVDD of OV5640 is 2.8V, then DVDD is supplied from external power supply. So 3
+
+
+
+
+                                                             for
+regulators should be used. Power down mode is not supported for power saving here.
+
+
+                                                   al
+                                                nti
+                                           de
+                                    nfi
+                            Co
+                     on
+
+
+
+
+2.2.3 Host used 2.8V IO and OV5640 uses 1.8V IO
+          isi
+
+
+
+
+ OV5640 also support 2.8V IO. If use 2.8V IO, the 1.5V DVDD must be supplied by external
+power. And power off mode is recommended for power saving. Power down mode is not supported
+for power saving.
+   n    iV
+Om
+
+
+
+
+8                                                                              Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                            ly
+2.3 Deal with Lens
+
+
+
+
+                                                                                         On
+2.3.1 Light fall off
+   Light fall off means the corner of image is darker than center of image. It is caused by the lens.
+The lens shading correction function of OV5640 could be turned on to compensate the corner
+brightness and make the whole picture looks same bright.
+
+
+
+
+                                                                           D
+2.3.2 Dark corner
+
+
+
+
+                                                                         BY
+  Some lens may have dark corner. Dark corner means the color of picture looks almost black. It is
+not possible to correct dark corner with lens correction. So the module with dark corner is NG, it
+can not be used.
+
+
+
+
+                                                                for
+2.3.3 Resolution
+   The resolution of camera module depends on lens design, focus adjustment and sensor resolution
+as well. The focus adjustment is very important for camera module assembly.
+
+2.3.4 Optical contrast
+                                                      al
+                                                   nti
+   The optical contrast of lens is very important to picture quality. If the optical contrast of lens is
+not good, the picture would looks foggy. Though it could be improved by increase the sensor
+contrast to make the picture sharper, the higher sensor contrast would make the detail lost of dark
+                                            de
+
+area of the picture.
+
+2.3.5 Lens Cover
+                                     nfi
+
+
+
+  The lens cover is the cheapest part in optical path. But it could affect picture quality very much.
+The lens cover should be made with optical glass with AR coating at both side. Otherwise, the lens
+cover may cause sensitivity loss and/or stronger lens flare.
+                              Co
+
+
+
+
+2.3.6 Lens Correction
+ Lens Correction setting should be tuned for every module. Please find lens correction settings of
+modules tuned by OVT FAE.
+                     on
+
+
+
+
+2.3.6.1 Lens Correction:
+           isi
+
+
+
+
+2.3.6.2 Lens Correction:
+         iV
+
+
+
+
+Note:
+ If module/lens you are using can not be found above, please contact with OmniVision local FAE
+   n
+
+
+
+
+for lens correction settings.
+Om
+
+
+
+
+9                                                                                 Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+3. Hardware Operation
+
+
+
+
+                                                                                      ly
+3.1 Operation Modes
+
+
+
+
+                                                                                   On
+3.1.1 Power Up
+
+
+
+
+                                                                       D
+     Reset#
+
+     DOVDD
+
+
+
+
+                                                                     BY
+                   t0
+     AVDD
+                            t2
+  PWDN
+
+
+
+
+                                                            for
+                            t3
+  SIO_C                              t4
+
+  SIO_D
+
+  XCLK
+                                                  al
+                                               nti
+t0: >= 0ms. Delay from DOVDD stable to AVDD stable.
+t2: >= 5ms. Delay from AVDD stable to sensor power up stable.
+t3: >= 1ms. Delay from sensor power up stable to Reset# pull high.
+t4: >=20ms. Delay from Reset pull high to SCCB initialization.
+                                          de
+
+
+Step 1:
+                                   nfi
+
+
+
+ Reset# is applied to OV5640 camera module. PWDN is pulled high.
+
+Step 2:
+ DOVDD and AVDD powers are applied. The 2 powers could be applied simultaneously. If applied
+                            Co
+
+
+
+
+separately, the power on sequence should be DOVDD first, and AVDD last.
+
+Step 3:
+ after 5ms of AVDD reaching stable, pull PWDN to low.
+                    on
+
+
+
+
+Step 4:
+ after 1ms of PWDN go low, pull high Reset#.
+            isi
+
+
+
+
+Step 5:
+ After 20ms, initialize OV5640 by SCCB initialization. Please find the settings from section ?-?.
+   n      iV
+Om
+
+
+
+
+10                                                                           Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                ly
+3.1.2 Power Down
+
+
+
+
+                                                                             On
+PWDN
+
+SIO_C
+
+
+
+
+                                                                          D
+SIO_D
+
+XCLK
+
+
+
+
+                                                                        BY
+Step 1:
+  Pull PWDN pin high.
+
+Step 2:
+
+
+
+
+                                                             for
+ Pull XCLK low. XCLK should be keep more than 0.1ms after PWDN pulled high.
+
+
+3.1.3 Wake up from Power down                      al
+PWDN
+                                                nti
+SIO_C
+                                           de
+
+SIO_D
+
+XCLK
+                                    nfi
+
+
+
+Step 1:
+                            Co
+
+
+
+
+ Apply XCLK
+
+Step 2:
+ after 0.1ms, Pull low PWDN
+                    on
+
+
+
+
+Optional Step 3:
+ Full SCCB Initialization. Please find the settings from section ?-?.
+          isi
+
+
+
+
+3.1.4 Power OFF
+        iV
+
+
+
+
+Step 1.
+ Pull low XCLK,
+   n
+
+
+
+
+Step 2.
+Om
+
+
+
+
+ Turn off AVDD, DVDD and DOVDD. The 3 powers could be turned off simultaneously. If turned
+off separately, DVDD should be turned off first, AVDD second and DOVDD third.
+
+
+11                                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Step 3.
+
+
+
+
+                                                                                       ly
+ Pull Low PWDN and RESET
+
+
+
+
+                                                                                    On
+3.1.5 Hardware Reset
+   OV5640 sensor includes a RESETB pin that forces a complete hardware reset when it is pulled
+
+
+
+
+                                                                        D
+low(GND). OV5640 clears all registers and resets them to their default values when a hardware
+reset occurred. A reset can also be initiated through the SCCB interface by setting register 0x12[7]
+to high.
+
+
+
+
+                                                                      BY
+ The whole chip will be reset during power up. Manually applying a hard reset after power up is
+recommended even through the on-chip power up reset is included. The hard reset is active low
+with an asynchronous design. The reset pulse width should be greater than or equal to 1ms.
+
+
+
+
+                                                             for
+3.2 Operations
+
+3.2.1 OV5640 single camera, cut of power when not used
+Mode
+                                                   al
+                                                   Operation
+                                                nti
+Battery On                                         No
+Enter Camera                                       Power On
+                                                   Hardware Reset
+                                            de
+
+                                                   Initialization
+Exit Camera                                        Power Off
+                                     nfi
+
+
+
+3.2.2 OV5640 single camera, power down when not used
+                            Co
+
+
+
+
+Mode
+Battery On                                         Power Up
+                                                   Hardware Reset
+                                                   Power Down
+                    on
+
+
+
+
+Enter Camera                                       Wake up from Power Down
+                                                   Initialization
+            isi
+
+
+
+
+Exit From Camera                                   Power Down
+          iV
+
+
+
+
+3.2.3 OV5640 with other camera, cut off power when not used
+Mode                            Operation
+   n
+
+
+
+
+Battery On                      No
+Om
+
+
+
+
+Enter OV5640                    Power up Both, Keep PWDN of other camera high, PWDN of OV5640 low
+                                Hardware Reset
+                                Initialize OV5640
+
+
+12                                                                            Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Enter Other Camera                Power up Both, Keep PWDN of OV5640 high, PWDN of other camera low
+
+
+
+
+                                                                                         ly
+                                  Hardware Reset
+                                  Initialize other camera
+
+
+
+
+                                                                                      On
+Switch from OV5640 to             Power down OV5640
+Other Camera                      Wake up other camera
+                                  Initialize other camera
+Switch from Other Camera to Power down other camera
+
+
+
+
+                                                                          D
+OV5640                      Wake up OV5640
+                            Initialize OV5640
+
+
+
+
+                                                                        BY
+Exit both Camera                  Power Off Both
+
+
+3.2.4 OV5640 with other camera, power down when not used
+
+
+
+
+                                                               for
+Mode                              Operation
+Battery On                        Power up Both, Keep PWDN of other camera low, PWDN of OV5640 high
+                                  Hardware Reset
+                                  Initialize other camera
+                                                      al
+                                  Pull high PWDN of other camera, Pull low PWDN of OV5640
+                                  Initialize OV5640
+                                  Pull high PWDN of OV5640
+                                                   nti
+Enter OV5640                      Wake up OV5640
+                                  Initialize OV5640
+                                              de
+
+Exit OV5640                       Power down OV5640
+Enter Other Camera                Wake up other camera
+                                  Initialize other camera
+                                     nfi
+
+
+
+Exit Other Camera                 Power down other camera
+                           Co
+
+
+
+
+3.2.5 OV5640 share I2C bus with other devices
+States other devices access I2C                       States other devices can not access I2C
+Power Off,                                            None
+                    on
+
+
+
+
+Power Down,
+Wake up from Power Down
+Power up
+          isi
+   n    iV
+Om
+
+
+
+
+13                                                                               Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                   ly
+4. Software Operation
+
+
+
+
+                                                                                On
+4.1 YCbCr/Compression Reference Settings
+
+4.1.1 Initial Setting
+
+
+
+
+                                                                    D
+//15fps VGA YUV output
+// 24MHz input clock, 24MHz PCLK
+write_i2c(0x3103, 0x11);   // system clock from pad, bit[1]
+
+
+
+
+                                                                  BY
+write_i2c(0x3008, 0x82);   // software reset, bit[7]
+// delay 5ms
+write_i2c(0x3008, 0x42);   // software power down, bit[6]
+write_i2c(0x3103, 0x03);   // system clock from PLL, bit[1]
+
+
+
+
+                                                          for
+write_i2c(0x3017, 0xff);   // FREX, Vsync, HREF, PCLK, D[9:6] output enable
+write_i2c(0x3018, 0xff);   // D[5:0], GPIO[1:0] output enable
+write_i2c(0x3034, 0x1a);   // MIPI 10-bit
+write_i2c(0x3037, 0x13);   // PLL root divider, bit[4], PLL pre-divider, bit[3:0]
+write_i2c(0x3108, 0x01);   // PCLK root divider, bit[5:4], SCLK2x root divider, bit[3:2]
+                                                 al
+                           // SCLK root divider, bit[1:0]
+write_i2c(0x3630, 0x36);
+                                              nti
+write_i2c(0x3631, 0x0e);
+write_i2c(0x3632, 0xe2);
+write_i2c(0x3633, 0x12);
+                                        de
+
+write_i2c(0x3621, 0xe0);
+write_i2c(0x3704, 0xa0);
+write_i2c(0x3703, 0x5a);
+                                  nfi
+
+
+
+write_i2c(0x3715, 0x78);
+write_i2c(0x3717, 0x01);
+write_i2c(0x370b, 0x60);
+                           Co
+
+
+
+
+write_i2c(0x3705, 0x1a);
+write_i2c(0x3905, 0x02);
+write_i2c(0x3906, 0x10);
+write_i2c(0x3901, 0x0a);
+write_i2c(0x3731, 0x12);
+                   on
+
+
+
+
+write_i2c(0x3600, 0x08);   // VCM control
+write_i2c(0x3601, 0x33);   // VCM control
+write_i2c(0x302d, 0x60);   // system control
+          isi
+
+
+
+
+write_i2c(0x3620, 0x52);
+write_i2c(0x371b, 0x20);
+        iV
+
+
+
+
+write_i2c(0x471c, 0x50);
+write_i2c(0x3a13, 0x43);   // pre-gain = 1.047x
+write_i2c(0x3a18, 0x00);   // gain ceiling
+   n
+
+
+
+
+write_i2c(0x3a19, 0xf8);   // gain ceiling = 15.5x
+write_i2c(0x3635, 0x13);
+Om
+
+
+
+
+write_i2c(0x3636, 0x03);
+write_i2c(0x3634, 0x40);
+write_i2c(0x3622, 0x01);
+
+14                                                                        Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                             ly
+// 50/60Hz detection
+write_i2c(0x3c01, 0x34);   // Band auto, bit[7]
+write_i2c(0x3c04, 0x28);   // threshold low sum
+
+
+
+
+                                                                          On
+write_i2c(0x3c05, 0x98);   // threshold high sum
+write_i2c(0x3c06, 0x00);   // light meter 1 threshold[15:8]
+write_i2c(0x3c07, 0x08);   // light meter 1 threshold[7:0]
+write_i2c(0x3c08, 0x00);   // light meter 2 threshold[15:8]
+
+
+
+
+                                                                D
+write_i2c(0x3c09, 0x1c);   // light meter 2 threshold[7:0]
+write_i2c(0x3c0a, 0x9c);   // sample number[15:8]
+
+
+
+
+                                                              BY
+write_i2c(0x3c0b, 0x40);   // sample number[7:0]
+
+write_i2c(0x3810, 0x00);   // Timing Hoffset[11:8]
+write_i2c(0x3811, 0x10);   // Timing Hoffset[7:0]
+write_i2c(0x3812, 0x00);   // Timing Voffset[10:8]
+
+
+
+
+                                                         for
+write_i2c(0x3708, 0x64);
+write_i2c(0x4001, 0x02);   // BLC start from line 2
+write_i2c(0x4005, 0x1a);   // BLC always update
+write_i2c(0x3000, 0x00);   // enable blocks
+write_i2c(0x3004, 0xff);
+write_i2c(0x300e, 0x58);
+                           // enable clocks
+                                               al
+                           // MIPI power down, DVP enable
+                                            nti
+write_i2c(0x302e, 0x00);
+write_i2c(0x4300, 0x30);   // YUV 422, YUYV
+write_i2c(0x501f, 0x00);   // YUV 422
+write_i2c(0x440e, 0x00);
+                                      de
+
+write_i2c(0x5000, 0xa7);   // Lenc on, raw gamma on, BPC on, WPC on, CIP on
+                               nfi
+
+
+
+// AEC target
+write_i2c(0x3a0f, 0x30);   // stable range in high
+write_i2c(0x3a10, 0x28);   // stable range in low
+write_i2c(0x3a1b, 0x30);   // stable range out high
+                           Co
+
+
+
+
+write_i2c(0x3a1e, 0x26);   // stable range out low
+write_i2c(0x3a11, 0x60);   // fast zone high
+write_i2c(0x3a1f, 0x14);   // fast zone low
+                   on
+
+
+
+
+// Lens correction for ?
+write_i2c(0x5800, 0x23);
+write_i2c(0x5801, 0x14);
+          isi
+
+
+
+
+write_i2c(0x5802, 0x0f);
+write_i2c(0x5803, 0x0f);
+write_i2c(0x5804, 0x12);
+        iV
+
+
+
+
+write_i2c(0x5805, 0x26);
+write_i2c(0x5806, 0x0c);
+write_i2c(0x5807, 0x08);
+   n
+
+
+
+
+write_i2c(0x5808, 0x05);
+Om
+
+
+
+
+write_i2c(0x5809, 0x05);
+write_i2c(0x580a, 0x08);
+write_i2c(0x580b, 0x0d);
+
+
+15                                                                   Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x580c, 0x08);
+
+
+
+
+                                                                ly
+write_i2c(0x580d, 0x03);
+write_i2c(0x580e, 0x00);
+write_i2c(0x580f, 0x00);
+
+
+
+
+                                                             On
+write_i2c(0x5810, 0x03);
+write_i2c(0x5811, 0x09);
+write_i2c(0x5812, 0x07);
+write_i2c(0x5813, 0x03);
+
+
+
+
+                                                      D
+write_i2c(0x5814, 0x00);
+write_i2c(0x5815, 0x01);
+
+
+
+
+                                                    BY
+write_i2c(0x5816, 0x03);
+write_i2c(0x5817, 0x08);
+write_i2c(0x5818, 0x0d);
+write_i2c(0x5819, 0x08);
+write_i2c(0x581a, 0x05);
+
+
+
+
+                                                   for
+write_i2c(0x581b, 0x06);
+write_i2c(0x581c, 0x08);
+write_i2c(0x581d, 0x0e);
+write_i2c(0x581e, 0x29);
+write_i2c(0x581f, 0x17);
+write_i2c(0x5820, 0x11);
+                                            al
+                                         nti
+write_i2c(0x5821, 0x11);
+write_i2c(0x5822, 0x15);
+write_i2c(0x5823, 0x28);
+write_i2c(0x5824, 0x46);
+                                    de
+
+write_i2c(0x5825, 0x26);
+write_i2c(0x5826, 0x08);
+                              nfi
+
+
+
+write_i2c(0x5827, 0x26);
+write_i2c(0x5828, 0x64);
+write_i2c(0x5829, 0x26);
+write_i2c(0x582a, 0x24);
+                           Co
+
+
+
+
+write_i2c(0x582b, 0x22);
+write_i2c(0x582c, 0x24);
+write_i2c(0x582d, 0x24);
+write_i2c(0x582e, 0x06);
+                   on
+
+
+
+
+write_i2c(0x582f, 0x22);
+write_i2c(0x5830, 0x40);
+write_i2c(0x5831, 0x42);
+          isi
+
+
+
+
+write_i2c(0x5832, 0x24);
+write_i2c(0x5833, 0x26);
+write_i2c(0x5834, 0x24);
+        iV
+
+
+
+
+write_i2c(0x5835, 0x22);
+write_i2c(0x5836, 0x22);
+write_i2c(0x5837, 0x26);
+   n
+
+
+
+
+write_i2c(0x5838, 0x44);
+Om
+
+
+
+
+write_i2c(0x5839, 0x24);
+write_i2c(0x583a, 0x26);
+write_i2c(0x583b, 0x28);
+
+
+16                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x583c, 0x42);
+
+
+
+
+                                                                                   ly
+write_i2c(0x583d, 0xce);   // lenc BR offset
+
+// AWB
+
+
+
+
+                                                                                On
+write_i2c(0x5180, 0xff);   // AWB B block
+write_i2c(0x5181, 0xf2);   // AWB control
+write_i2c(0x5182, 0x00);   // [7:4] max local counter, [3:0] max fast counter
+write_i2c(0x5183, 0x14);   // AWB advanced
+
+
+
+
+                                                                    D
+write_i2c(0x5184, 0x25);
+write_i2c(0x5185, 0x24);
+
+
+
+
+                                                                  BY
+write_i2c(0x5186, 0x09);
+write_i2c(0x5187, 0x09);
+write_i2c(0x5188, 0x09);
+write_i2c(0x5189, 0x75);
+write_i2c(0x518a, 0x54);
+
+
+
+
+                                                           for
+write_i2c(0x518b, 0xe0);
+write_i2c(0x518c, 0xb2);
+write_i2c(0x518d, 0x42);
+write_i2c(0x518e, 0x3d);
+write_i2c(0x518f, 0x56);
+write_i2c(0x5190, 0x46);
+                                                  al
+                                               nti
+write_i2c(0x5191, 0xf8);   // AWB top limit
+write_i2c(0x5192, 0x04);   // AWB bottom limit
+write_i2c(0x5193, 0x70);   // red limit
+write_i2c(0x5194, 0xf0);   // green limit
+                                      de
+
+write_i2c(0x5195, 0xf0);   // blue limit
+write_i2c(0x5196, 0x03);   // AWB control
+                               nfi
+
+
+
+write_i2c(0x5197, 0x01);   // local limit
+write_i2c(0x5198, 0x04);
+write_i2c(0x5199, 0x12);
+write_i2c(0x519a, 0x04);
+                           Co
+
+
+
+
+write_i2c(0x519b, 0x00);
+write_i2c(0x519c, 0x06);
+write_i2c(0x519d, 0x82);
+write_i2c(0x519e, 0x38);   // AWB control
+                   on
+
+
+
+
+// Gamma
+write_i2c(0x5480, 0x01);   // Gamma bias plus on, bit[0]
+          isi
+
+
+
+
+write_i2c(0x5481, 0x08);
+write_i2c(0x5482, 0x14);
+write_i2c(0x5483, 0x28);
+        iV
+
+
+
+
+write_i2c(0x5484, 0x51);
+write_i2c(0x5485, 0x65);
+write_i2c(0x5486, 0x71);
+   n
+
+
+
+
+write_i2c(0x5487, 0x7d);
+Om
+
+
+
+
+write_i2c(0x5488, 0x87);
+write_i2c(0x5489, 0x91);
+write_i2c(0x548a, 0x9a);
+
+
+17                                                                         Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x548b, 0xaa);
+
+
+
+
+                                                                         ly
+write_i2c(0x548c, 0xb8);
+write_i2c(0x548d, 0xcd);
+write_i2c(0x548e, 0xdd);
+
+
+
+
+                                                                      On
+write_i2c(0x548f, 0xea);
+write_i2c(0x5490, 0x1d);
+
+// color matrix
+
+
+
+
+                                                                   D
+write_i2c(0x5381, 0x1e);   // CMX1 for Y
+write_i2c(0x5382, 0x5b);   // CMX2 for Y
+
+
+
+
+                                                                 BY
+write_i2c(0x5383, 0x08);   // CMX3 for Y
+write_i2c(0x5384, 0x0a);   // CMX4 for U
+write_i2c(0x5385, 0x7e);   // CMX5 for U
+write_i2c(0x5386, 0x88);   // CMX6 for U
+write_i2c(0x5387, 0x7c);   // CMX7 for V
+
+
+
+
+                                                         for
+write_i2c(0x5388, 0x6c);   // CMX8 for V
+write_i2c(0x5389, 0x10);   // CMX9 for V
+write_i2c(0x538a, 0x01);   // sign[9]
+write_i2c(0x538b, 0x98);   // sign[8:1]
+
+// UV adjsut
+                                                al
+                                             nti
+write_i2c(0x5580, 0x06);   // saturation on, bit[1]
+write_i2c(0x5583, 0x40);
+write_i2c(0x5584, 0x10);
+write_i2c(0x5589, 0x10);
+                                       de
+
+write_i2c(0x558a, 0x00);
+write_i2c(0x558b, 0xf8);
+                                nfi
+
+
+
+write_i2c(0x501d, 0x40);   // enable manual offset of contrast
+
+// CIP
+write_i2c(0x5300, 0x08);   // CIP sharpen MT threshold 1
+                           Co
+
+
+
+
+write_i2c(0x5301, 0x30);   // CIP sharpen MT threshold 2
+write_i2c(0x5302, 0x10);   // CIP sharpen MT offset 1
+write_i2c(0x5303, 0x00);   // CIP sharpen MT offset 2
+write_i2c(0x5304, 0x08);   // CIP DNS threshold 1
+                   on
+
+
+
+
+write_i2c(0x5305, 0x30);   // CIP DNS threshold 2
+write_i2c(0x5306, 0x08);   // CIP DNS offset 1
+write_i2c(0x5307, 0x16);   // CIP DNS offset 2
+          isi
+
+
+
+
+write_i2c(0x5309, 0x08);   // CIP sharpen TH threshold 1
+write_i2c(0x530a, 0x30);   // CIP sharpen TH threshold 2
+write_i2c(0x530b, 0x04);   // CIP sharpen TH offset 1
+        iV
+
+
+
+
+write_i2c(0x530c, 0x06);   // CIP sharpen TH offset 2
+
+write_i2c(0x5025, 0x00);
+   n
+
+
+
+
+write_i2c(0x3008, 0x02);   // wake up from standby, bit[6]
+Om
+
+
+
+
+18                                                                Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+4.1.2 VGA Preview
+
+
+
+
+                                                                                  ly
+VGA 30fps
+// YUV VGA 30fps, night mode 5fps
+
+
+
+
+                                                                               On
+// Input Clock = 24Mhz, PCLK = 56MHz
+write_i2c(0x3035, 0x11);    // PLL
+write_i2c(0x3036, 0x46);    // PLL
+write_i2c(0x3c07, 0x08);    // light meter 1 threshold [7:0]
+
+
+
+
+                                                                      D
+write_i2c(0x3820, 0x41);    // Sensor flip off, ISP flip on
+write_i2c(0x3821, 0x07);    // Sensor mirror on, ISP mirror on, H binning on
+
+
+
+
+                                                                    BY
+write_i2c(0x3814, 0x31);      // X INC
+write_i2c(0x3815, 0x31);      // Y INC
+write_i2c(0x3800, 0x00);      // HS
+write_i2c(0x3801, 0x00);      // HS
+
+
+
+
+                                                            for
+write_i2c(0x3802, 0x00);      // VS
+write_i2c(0x3803, 0x04);      // VS
+write_i2c(0x3804, 0x0a);      // HW (HE)
+write_i2c(0x3805, 0x3f);      // HW (HE)
+write_i2c(0x3806, 0x07);      // VH (VE)             al
+write_i2c(0x3807, 0x9b);      // VH (VE)
+write_i2c(0x3808, 0x02);      // DVPHO
+                                                  nti
+write_i2c(0x3809, 0x80);      // DVPHO
+write_i2c(0x380a, 0x01);      // DVPVO
+write_i2c(0x380b, 0xe0);      // DVPVO
+                                         de
+
+write_i2c(0x380c, 0x07);      // HTS
+write_i2c(0x380d, 0x68);      // HTS
+write_i2c(0x380e, 0x03);      // VTS
+                                   nfi
+
+
+
+write_i2c(0x380f, 0xd8);      // VTS
+write_i2c(0x3813, 0x06);      // Timing Voffset
+                            Co
+
+
+
+
+write_i2c(0x3618, 0x00);
+write_i2c(0x3612, 0x29);
+write_i2c(0x3709, 0x52);
+write_i2c(0x370c, 0x03);
+                    on
+
+
+
+
+write_i2c(0x3a02, 0x17);         // 60Hz max exposure, night mode 5fps
+write_i2c(0x3a03, 0x10);         // 60Hz max exposure
+// banding filters are calculated automatically in camera driver
+          isi
+
+
+
+
+//write_i2c(0x3a08, 0x01);            // B50 step
+//write_i2c(0x3a09, 0x27);            // B50 step
+        iV
+
+
+
+
+//write_i2c(0x3a0a, 0x00);            // B60 step
+//write_i2c(0x3a0b, 0xf6);            // B60 step
+//write_i2c(0x3a0e, 0x03);            // 50Hz max band
+   n
+
+
+
+
+//write_i2c(0x3a0d, 0x04);            // 60Hz max band
+write_i2c(0x3a14, 0x17);         // 50Hz max exposure, night mode 5fps
+Om
+
+
+
+
+write_i2c(0x3a15, 0x10);         // 50Hz max exposure
+write_i2c(0x4004, 0x02);         // BLC 2 lines
+write_i2c(0x3002, 0x1c);         // reset JFIFO, SFIFO, JPEG
+
+19                                                                        Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x3006, 0xc3);      // disable clock of JPEG2x, JPEG
+
+
+
+
+                                                                                   ly
+write_i2c(0x4713, 0x03);      // JPEG mode 3
+write_i2c(0x4407, 0x04);      // Quantization scale
+write_i2c(0x460b, 0x35);
+
+
+
+
+                                                                                On
+write_i2c(0x460c, 0x22);
+write_i2c(0x4837, 0x22);      // DVP CLK divider
+write_i2c(0x3824, 0x02);      // DVP CLK divider
+write_i2c(0x5001, 0xa3);      // SDE on, scale on, UV average off, color matrix on, AWB on
+
+
+
+
+                                                                    D
+write_i2c(0x3503, 0x00);      // AEC/AGC on
+
+
+
+
+                                                                  BY
+VGA 15fps
+// YUV VGA 15fps, night mode 5fps
+// Input Clock = 24Mhz, PCLK = 28MHz
+//same settings as VGA 30fps, except the following settings
+write_i2c(0x3035, 0x21);      // PLL
+
+
+
+
+                                                           for
+write_i2c(0x3a02, 0x0b);      // 60Hz max exposure, night mode 5fps
+write_i2c(0x3a03, 0x88);      // 60Hz max exposure
+write_i2c(0x3a14, 0x0b);      // 50Hz max exposure, night mode 5fps
+write_i2c(0x3a15, 0x88);      // 50Hz max exposure
+                                                  al
+4.1.3 800x480 Preview
+                                               nti
+800x480 15fps
+// 800x480 15fps, night mode 5fps
+                                         de
+
+// input clock 24Mhz, PCLK 45.6Mhz
+write_i2c(0x3035, 0x41);     // PLL
+write_i2c(0x3036, 0x72);     // PLL
+                                   nfi
+
+
+
+write_i2c(0x3c07, 0x08);     // light meter 1 threshold[7:0]
+write_i2c(0x3820, 0x41);     // flip
+write_i2c(0x3821, 0x07);     // mirror
+                            Co
+
+
+
+
+write_i2c(0x3814, 0x31);     // timing X inc
+write_i2c(0x3815, 0x31);     // timing Y inc
+write_i2c(0x3800, 0x00);     // HS
+write_i2c(0x3801, 0x00);     // HS
+write_i2c(0x3802, 0x00);     // VS
+                    on
+
+
+
+
+write_i2c(0x3803, 0xbe);     // VS
+write_i2c(0x3804, 0x0a);     // HW (HE)
+write_i2c(0x3805, 0x3f);     // HW (HE)
+          isi
+
+
+
+
+write_i2c(0x3806, 0x06);     // VH (VE)
+write_i2c(0x3807, 0xe4);     // VH (VE)
+        iV
+
+
+
+
+write_i2c(0x3808, 0x03);     // DVPHO
+write_i2c(0x3809, 0x20);     // DVPHO
+write_i2c(0x380a, 0x01);     // DVPVO
+   n
+
+
+
+
+write_i2c(0x380b, 0xe0);     // DVPVO
+write_i2c(0x380c, 0x07);     // HTS
+Om
+
+
+
+
+write_i2c(0x380d, 0x69);     // HTS
+write_i2c(0x380e, 0x03);     // VTS
+write_i2c(0x380f, 0x21);     // VTS
+
+20                                                                         Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x3813, 0x06);         // timing V offset
+
+
+
+
+                                                                                ly
+write_i2c(0x3618, 0x00);
+write_i2c(0x3612, 0x29);
+write_i2c(0x3709, 0x52);
+
+
+
+
+                                                                             On
+write_i2c(0x370c, 0x03);
+write_i2c(0x3a02, 0x09);         // 60Hz max exposure, night mode 5fps
+write_i2c(0x3a03, 0x63);         // 60Hz max exposure
+// banding filters are calculated automatically in camera driver
+
+
+
+
+                                                                      D
+//write_i2c(0x3a08, 0x00);             // B50 step
+//write_i2c(0x3a09, 0x78);             // B50 step
+
+
+
+
+                                                                    BY
+//write_i2c(0x3a0a, 0x00);             // B60 step
+//write_i2c(0x3a0b, 0x64);             // B60 step
+//write_i2c(0x3a0e, 0x06);             // 50Hz max band
+//write_i2c(0x3a0d, 0x08);             // 60Hz max band
+write_i2c(0x3a14, 0x09);         // 50Hz max exposure, night mode 5fps
+
+
+
+
+                                                            for
+write_i2c(0x3a15, 0x63);         // 50Hz max exposure
+write_i2c(0x4004, 0x02);         // BLC line number
+write_i2c(0x3002, 0x1c);         // reset JFIFO, SFIFO, JPG
+write_i2c(0x3006, 0xc3);         // disable clock of JPEG2x, JPEG
+write_i2c(0x4713, 0x03);
+write_i2c(0x4407, 0x04);
+                                 // JPEG mode 3
+                                                  al
+                                 // Quantization sacle
+                                               nti
+write_i2c(0x460b, 0x35);
+write_i2c(0x460c, 0x22);
+write_i2c(0x4837, 0x22);         // MIPI global timing
+write_i2c(0x3824, 0x02);         // PCLK manual divider
+                                         de
+
+write_i2c(0x5001, 0xa3);         // SDE on, CMX on, AWB on
+write_i2c(0x3503, 0x00);         // AEC/AGC on
+                                   nfi
+
+
+
+800x480 30fps
+// YUV 800x480 30fps, night mode 5fps
+// Input Clock = 24Mhz, PCLK = 91.2MHz
+                            Co
+
+
+
+
+//same settings as 800x480 15fps, except the following settings
+write_i2c(0x3035, 0x21);      // PLL
+write_i2c(0x3a02, 0x12);      // 60Hz max exposure, night mode 5fps
+write_i2c(0x3a03, 0xc6);      // 60Hz max exposure
+                    on
+
+
+
+
+write_i2c(0x3a14, 0x12);      // 50Hz max exposure, night mode 5fps
+write_i2c(0x3a15, 0xc6);      // 50Hz max exposure
+          isi
+
+
+
+
+4.1.4 854x480 Preview
+        iV
+
+
+
+
+854x480 15fps
+// 854x480 15fps, night mode 5fps
+// input clock 24Mhz, PCLK 42Mhz
+   n
+
+
+
+
+write_i2c(0x3035, 0x41);     // PLL
+write_i2c(0x3036, 0x69);     // PLL
+Om
+
+
+
+
+write_i2c(0x3c07, 0x07);     // light meter 1 threshold[7:0]
+write_i2c(0x3820, 0x41);     // flip
+write_i2c(0x3821, 0x07);     // mirror
+
+21                                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x3814, 0x31);         // timing X inc
+
+
+
+
+                                                                                ly
+write_i2c(0x3815, 0x31);         // timing Y inc
+write_i2c(0x3800, 0x00);         // HS
+write_i2c(0x3801, 0x00);         // HS
+
+
+
+
+                                                                             On
+write_i2c(0x3802, 0x00);         // VS
+write_i2c(0x3803, 0xfa);         // VS
+write_i2c(0x3804, 0x0a);         // HW (HE)
+write_i2c(0x3805, 0x3f);         // HW (HE)
+
+
+
+
+                                                                      D
+write_i2c(0x3806, 0x06);         // VH (VE)
+write_i2c(0x3807, 0xa9);         // VH (VE)
+
+
+
+
+                                                                    BY
+write_i2c(0x3808, 0x03);         // DVPHO
+write_i2c(0x3809, 0x56);         // DVPHO
+write_i2c(0x380a, 0x01);         // DVPVO
+write_i2c(0x380b, 0xe0);         // DVPVO
+write_i2c(0x380c, 0x07);         // HTS
+
+
+
+
+                                                            for
+write_i2c(0x380d, 0x64);         // HTS
+write_i2c(0x380e, 0x02);         // VTS
+write_i2c(0x380f, 0xe4);         // VTS
+write_i2c(0x3813, 0x04);         // timing V offset
+write_i2c(0x3618, 0x00);
+write_i2c(0x3612, 0x29);
+                                                  al
+                                               nti
+write_i2c(0x3709, 0x52);
+write_i2c(0x370c, 0x03);
+write_i2c(0x3a02, 0x08);         // 60Hz max exposure, night mode 5fps
+write_i2c(0x3a03, 0xac);         // 60Hz max exposure
+                                         de
+
+// banding filters are calculated automatically in camera driver
+//write_i2c(0x3a08, 0x00);             // B50 step
+                                   nfi
+
+
+
+//write_i2c(0x3a09, 0x6f);             // B50 step
+//write_i2c(0x3a0a, 0x00);             // B60 step
+//write_i2c(0x3a0b, 0x5c);             // B60 step
+//write_i2c(0x3a0e, 0x06);             // 50Hz max band
+                            Co
+
+
+
+
+//write_i2c(0x3a0d, 0x08);             // 60Hz max band
+write_i2c(0x3a14, 0x08);         // 50Hz max exposure, night mode 5fps
+write_i2c(0x3a15, 0xac);         // 50Hz max exposure
+write_i2c(0x4004, 0x02);         // BLC line number
+                    on
+
+
+
+
+write_i2c(0x3002, 0x1c);         // reset JFIFO, SFIFO, JPG
+write_i2c(0x3006, 0xc3);         // disable clock of JPEG2x, JPEG
+write_i2c(0x4713, 0x03);         // JPEG mode 3
+          isi
+
+
+
+
+write_i2c(0x4407, 0x04);         // Quantization sacle
+write_i2c(0x460b, 0x37);
+write_i2c(0x460c, 0x20);
+        iV
+
+
+
+
+write_i2c(0x4837, 0x16);         // MIPI global timing
+write_i2c(0x3824, 0x04);         // PCLK manual divider
+write_i2c(0x5001, 0xa3);         // SDE on, scale on, CMX on, AWB on
+   n
+
+
+
+
+write_i2c(0x3503, 0x00);         // AEC/AGC on
+Om
+
+
+
+
+854x480 30fps
+// YUV 854x480 30fps, night mode 5fps
+
+
+22                                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+// Input Clock = 24Mhz, PCLK = 84MHz
+
+
+
+
+                                                                             ly
+//same settings as 854x480 15fps, except the following settings
+write_i2c(0x3035, 0x21);      // PLL
+write_i2c(0x3a02, 0x11);      // 60Hz max exposure, night mode 5fps
+
+
+
+
+                                                                          On
+write_i2c(0x3a03, 0x58);      // 60Hz max exposure
+write_i2c(0x3a14, 0x11);      // 50Hz max exposure, night mode 5fps
+write_i2c(0x3a15, 0x58);      // 50Hz max exposure
+
+
+
+
+                                                                     D
+4.1.5 720p Video
+
+
+
+
+                                                                   BY
+720p 15fps
+// 1280x720, 15fps
+// input clock 24Mhz, PCLK 42Mhz
+write_i2c(0x3035, 0x41);         // PLL
+write_i2c(0x3036, 0x69);         // PLL
+
+
+
+
+                                                             for
+write_i2c(0x3c07, 0x07);         // lightmeter 1 threshold[7:0]
+write_i2c(0x3820, 0x41);         // flip
+write_i2c(0x3821, 0x07);         // mirror
+write_i2c(0x3814, 0x31);         // timing X inc    al
+write_i2c(0x3815, 0x31);         // timing Y inc
+write_i2c(0x3800, 0x00);         // HS
+                                                 nti
+write_i2c(0x3801, 0x00);         // HS
+write_i2c(0x3802, 0x00);         // VS
+write_i2c(0x3803, 0xfa);         // VS
+                                           de
+
+write_i2c(0x3804, 0x0a);         // HW (HE)
+write_i2c(0x3805, 0x3f);         // HW (HE)
+write_i2c(0x3806, 0x06);         // VH (VE)
+                                    nfi
+
+
+
+write_i2c(0x3807, 0xa9);         // VH (VE)
+write_i2c(0x3808, 0x05);         // DVPHO
+write_i2c(0x3809, 0x00);         // DVPHO
+                            Co
+
+
+
+
+write_i2c(0x380a, 0x02);         // DVPVO
+write_i2c(0x380b, 0xd0);         // DVPVO
+write_i2c(0x380c, 0x07);         // HTS
+write_i2c(0x380d, 0x64);         // HTS
+write_i2c(0x380e, 0x02);         // VTS
+                     on
+
+
+
+
+write_i2c(0x380f, 0xe4);         // VTS
+write_i2c(0x3813, 0x04);         // timing V offset
+write_i2c(0x3618, 0x00);
+          isi
+
+
+
+
+write_i2c(0x3612, 0x29);
+write_i2c(0x3709, 0x52);
+        iV
+
+
+
+
+write_i2c(0x370c, 0x03);
+write_i2c(0x3a02, 0x02);         // 60Hz max exposure
+write_i2c(0x3a03, 0xe0);         // 60Hz max exposure
+   n
+
+
+
+
+// banding filters are calculated automatically in camera driver
+//write_i2c(0x3a08, 0x00);             // B50 step
+Om
+
+
+
+
+//write_i2c(0x3a09, 0x6f);             // B50 step
+//write_i2c(0x3a0a, 0x00);             // B60 step
+//write_i2c(0x3a0b, 0x5c);             // B60 step
+
+23                                                                    Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+//write_i2c(0x3a0e, 0x06);         // 50Hz max band
+
+
+
+
+                                                                           ly
+//write_i2c(0x3a0d, 0x08);         // 60Hz max band
+write_i2c(0x3a14, 0x02);      // 50Hz max exposure
+write_i2c(0x3a15, 0xe0);      // 50Hz max exposure
+
+
+
+
+                                                                        On
+write_i2c(0x4004, 0x02);      // BLC line number
+write_i2c(0x3002, 0x1c);      // reset JFIFO, SFIFO, JPG
+write_i2c(0x3006, 0xc3);      // disable clock of JPEG2x, JPEG
+write_i2c(0x4713, 0x03);      // JPEG mode 3
+
+
+
+
+                                                                     D
+write_i2c(0x4407, 0x04);      // Quantization scale
+write_i2c(0x460b, 0x37);
+
+
+
+
+                                                                   BY
+write_i2c(0x460c, 0x20);
+write_i2c(0x4837, 0x16);      // MIPI global timing
+write_i2c(0x3824, 0x04);      // PCLK manual divider
+write_i2c(0x5001, 0x83);      // SDE on, CMX on, AWB on
+write_i2c(0x3503, 0x00);      // AEC/AGC on
+
+
+
+
+                                                           for
+720p 30fps
+// YUV 1280x720 30fps
+// Input Clock = 24Mhz, PCLK = 84MHz
+
+write_i2c(0x3035, 0x21);      // PLL
+                                                  al
+//same settings as 1280x720 15fps, except the following settings
+                                               nti
+4.1.6 5M YCbCr Capture
+                                         de
+
+YUV 5M 3.75fps
+// YUV 2592x1944, 3.75fps
+// input clock 24Mhz, PCLK 42Mhz
+                                   nfi
+
+
+
+write_i2c(0x3035, 0x41);    // PLL
+write_i2c(0x3036, 0x69);    // PLL
+write_i2c(0x3c07, 0x07);    // lightm eter 1 threshold[7:0]
+                             Co
+
+
+
+
+write_i2c(0x3820, 0x40);    // flip
+write_i2c(0x3821, 0x06);    // mirror
+write_i2c(0x3814, 0x11);    // timing X inc
+write_i2c(0x3815, 0x11);    // timing Y inc
+write_i2c(0x3800, 0x00);    // HS
+                    on
+
+
+
+
+write_i2c(0x3801, 0x00);    // HS
+write_i2c(0x3802, 0x00);    // VS
+write_i2c(0x3803, 0x00);    // VS
+          isi
+
+
+
+
+write_i2c(0x3804, 0x0a);    // HW (HE)
+write_i2c(0x3805, 0x3f);    // HW (HE)
+        iV
+
+
+
+
+write_i2c(0x3806, 0x07);    // VH (VE)
+write_i2c(0x3807, 0x9f);    // VH (VE)
+write_i2c(0x3808, 0x0a);    // DVPHO
+   n
+
+
+
+
+write_i2c(0x3809, 0x20);    // DVPHO
+write_i2c(0x380a, 0x07);    // DVPVO
+Om
+
+
+
+
+write_i2c(0x380b, 0x98);    // DVPVO
+write_i2c(0x380c, 0x0b);    // HTS
+write_i2c(0x380d, 0x1c);    // HTS
+
+24                                                                  Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x380e, 0x07);         // VTS
+
+
+
+
+                                                                              ly
+write_i2c(0x380f, 0xb0);         // VTS
+write_i2c(0x3813, 0x04);         // timing V offset
+write_i2c(0x3618, 0x04);
+
+
+
+
+                                                                           On
+write_i2c(0x3612, 0x2b);
+write_i2c(0x3709, 0x12);
+write_i2c(0x370c, 0x00);
+// banding filters are calculated automatically in camera driver
+
+
+
+
+                                                                        D
+//write_i2c(0x3a02, 0x07);             // 60Hz max exposure
+//write_i2c(0x3a03, 0xae);             // 60Hz max exposure
+
+
+
+
+                                                                      BY
+//write_i2c(0x3a08, 0x01);             // B50 step
+//write_i2c(0x3a09, 0x27);             // B50 step
+//write_i2c(0x3a0a, 0x00);             // B60 step
+//write_i2c(0x3a0b, 0xf6);             // B60 step
+//write_i2c(0x3a0e, 0x06);             // 50Hz max band
+
+
+
+
+                                                            for
+//write_i2c(0x3a0d, 0x08);             // 60Hz max band
+//write_i2c(0x3a14, 0x07);             // 50Hz max exposure
+//write_i2c(0x3a15, 0xae);             // 50Hz max exposure
+write_i2c(0x4004, 0x06);         // BLC line number
+write_i2c(0x3002, 0x1c);
+write_i2c(0x3006, 0xc3);
+                                                   al
+                                 // reset JFIFO, SFIFO, JPG
+                                 // disable clock of JPEG2x, JPEG
+                                                nti
+write_i2c(0x4713, 0x02);         // JPEG mode 3
+write_i2c(0x4407, 0x0c);         // Quantization sacle
+write_i2c(0x460b, 0x37);
+write_i2c(0x460c, 0x20);
+                                          de
+
+write_i2c(0x4837, 0x2c);         // MIPI global timing
+write_i2c(0x3824, 0x01);         // PCLK manual divider
+                                   nfi
+
+
+
+write_i2c(0x5001, 0x83);         // SDE on, CMX on, AWB on
+write_i2c(0x3503, 0x03);
+
+YUV 5M 5fps
+                            Co
+
+
+
+
+// YUV 2592x1944 5fps
+// Input Clock = 24Mhz, PCLK = 56MHz
+//same settings as 2592x1944 3.75fps, except the following settings
+write_i2c(0x3035, 0x21);      // PLL
+                    on
+
+
+
+
+write_i2c(0x3036, 0x46);      // PLL
+
+YUV 5M 7.5fps
+          isi
+
+
+
+
+// YUV 2592x1944 7.5fps
+// Input Clock = 24Mhz, PCLK = 84MHz
+//same settings as 2592x1944 3.75fps, except the following settings
+        iV
+
+
+
+
+write_i2c(0x3035, 0x21);      // PLL
+write_i2c(0x3036, 0x69);      // PLL
+   n
+
+
+
+
+4.1.7 5M JPEG Capture
+Om
+
+
+
+
+// JPEG, 2592x1944 fixed size, 15fps
+// Input clock = 24Mhz, PCLK = 42 MHz
+
+25                                                                     Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x3035, 0x11);         // PLL
+
+
+
+
+                                                                            ly
+write_i2c(0x3036, 0x69);         // PLL
+write_i2c(0x3c07, 0x07);         // lightmeter 1 threshold[7:0]
+write_i2c(0x3820, 0x40);         // flip
+
+
+
+
+                                                                         On
+write_i2c(0x3821, 0x26);         // mirror
+write_i2c(0x3814, 0x11);         // timing X inc
+write_i2c(0x3815, 0x11);         // timing Y inc
+write_i2c(0x3800, 0x00);         // HS
+
+
+
+
+                                                                      D
+write_i2c(0x3801, 0x00);         // HS
+write_i2c(0x3802, 0x00);         // VS
+
+
+
+
+                                                                    BY
+write_i2c(0x3803, 0x00);         // VS
+write_i2c(0x3804, 0x0a);         // HW (HE)
+write_i2c(0x3805, 0x3f);         // HW (HE)
+write_i2c(0x3806, 0x07);         // VH (VE)
+write_i2c(0x3807, 0x9f);         // VH (VE)
+
+
+
+
+                                                            for
+write_i2c(0x3808, 0x0a);         // DVPHO
+write_i2c(0x3809, 0x20);         // DVPHO
+write_i2c(0x380a, 0x07);         // DVPVO
+write_i2c(0x380b, 0x98);         // DVPVO
+write_i2c(0x380c, 0x0b);
+write_i2c(0x380d, 0x1c);
+                                 // HTS
+                                 // HTS
+                                                   al
+                                                nti
+write_i2c(0x380e, 0x07);         // VTS
+write_i2c(0x380f, 0xb0);         // VTS
+write_i2c(0x3813, 0x04);         // timing V offset
+write_i2c(0x3618, 0x04);
+                                          de
+
+write_i2c(0x3612, 0x2b);
+write_i2c(0x3709, 0x12);
+                                   nfi
+
+
+
+write_i2c(0x370c, 0x00);
+/// banding filters are calculated automatically in camera driver
+/write_i2c(0x3a02, 0x07);        // 60Hz max exposure
+//write_i2c(0x3a03, 0xae);             // 60Hz max exposure
+                            Co
+
+
+
+
+//write_i2c(0x3a08, 0x01);             // B50 step
+//write_i2c(0x3a09, 0x27);             // B50 step
+//write_i2c(0x3a0a, 0x00);             // B60 step
+//write_i2c(0x3a0b, 0xf6);             // B60 step
+                    on
+
+
+
+
+//write_i2c(0x3a0e, 0x06);             // 50Hz max band
+//write_i2c(0x3a0d, 0x08);             // 60Hz max band
+//write_i2c(0x3a14, 0x07);             // 50Hz max exposure
+          isi
+
+
+
+
+//write_i2c(0x3a15, 0xae);             // 50Hz max exposure
+write_i2c(0x4004, 0x06);         // BLC line number
+write_i2c(0x3002, 0x00);         // reset JFIFO, SFIFO, JPG
+        iV
+
+
+
+
+write_i2c(0x3006, 0xff);         // disable clock of JPEG2x, JPEG
+write_i2c(0x4713, 0x02);         // JPEG mode 2
+write_i2c(0x4407, 0x04);         // Quantization sacle
+   n
+
+
+
+
+write_i2c(0x460b, 0x35);
+Om
+
+
+
+
+write_i2c(0x460c, 0x22);
+write_i2c(0x4837, 0x16);         // MIPI global timing
+write_i2c(0x3824, 0x04);         // PCLK manual divider
+
+
+26                                                                   Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x5001, 0x83);   // SDE on, CMX on, AWB on
+
+
+
+
+                                                                ly
+write_i2c(0x3503, 0x03);
+
+
+
+
+                                                             On
+                                                         D
+                                                       BY
+                                                   for
+                                            al
+                                         nti
+                                    de
+                              nfi
+                           Co
+                   on
+          isi
+   n    iV
+Om
+
+
+
+
+27                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                       ly
+4.2 Signal Polarity
+ The signal polarity of OV5640 and baseband chip/ISP should be set to same to get correct image.
+
+
+
+
+                                                                                    On
+Signal                            Register bit                      Function
+VSYNC                             0x4740[0]                         1 – data valid Vsync high
+                                                                    0 – data valid Vsync low
+
+
+
+
+                                                                       D
+PCLK                              0x4740[5]                         1 – data update at falling-edge
+                                                                    0 – data update at rising-edge
+
+
+
+
+                                                                     BY
+HREF                              0x4740[1]                         0 – data valid HREF high
+                                                                    1 – data valid HREF low
+
+
+4.3 Drive Capability
+
+
+
+
+                                                             for
+Register bit                                      Function
+0x302c[7:6]                                       00 – 1x
+                                                  01 – 2x
+                                                    al
+                                                  10 – 3x
+                                                  11 – 4x
+                                                 nti
+
+4.4 I/O Control
+                                          de
+
+
+Signal             Input/High-z         Output data path     Output - 0          Output - 1
+D[9:0]             0x3017[3:0]=0x0 0x3017[3:0]=0xf 0x3017[3:0]=0xf               0x3017[3:0]=0xf
+                                   nfi
+
+
+
+                   0x3018[7:2]=0x0 0x3018[7:2]=0x3f 0x3018[7:2]=0x3f             0x3018[7:2]=0x3f
+                                   0x301d[3:0]=0x0 0x301d[3:0]=0xf               0x301d[3:0]=0xf
+                                   0x301e[7:2]=0x0 0x301e[7:2]=0x3f              0x301e[7:2]=0x3f
+                           Co
+
+
+
+
+                                                    0x301a[3:0]=0x0              0x301a[3:0]=0xf
+                                                    0x301b[7:2]=0x0              0x301b[7:2]=0x3f
+Vsync              0x3017[6]=0          0x3017[6]=1          0x3017[6]=1         0x3017[6]=1
+                                        0x301d[6]=0          0x301d[6]=1         0x301d[6]=1
+                   on
+
+
+
+
+                                                             0x301a[6]=0         0x301a[6]=1
+Href               0x3017[5]=0          0x3017[5]=1          0x3017[5]=1         0x3017[5]=1
+           isi
+
+
+
+
+                                        0x301d[5]=0          0x301d[5]=1         0x301d[5]=1
+                                                             0x301a[5]=0         0x301a[5]=1
+PCLK               0x3017[4]=0          0x3017[4]=1          0x3017[4]=1         0x3017[4]=1
+         iV
+
+
+
+
+                                        0x301d[4]=0          0x301d[4]=1         0x301d[4]=1
+                                                             0x301a[4]=0         0x301a[4]=1
+   n
+
+
+
+
+Strobe             0x3016[1]=0          0x3016[1]=1          0x3016[1]=1         0x3016[1]=1
+                                        0x301c[1]=0          0x301c[1]=1         0x301c[1]=1
+Om
+
+
+
+
+                                                             0x3019[1]=0         0x3019[1]=1
+FREX               0x3017[7]=0          0x3017[7]=1          0x3017[7]=1         0x3017[7]=1
+
+
+28                                                                             Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+                                        0x301d[7]=0        0x301d[7]=1         0x301d[7]=1
+
+
+
+
+                                                                                     ly
+                                                           0x301a[7]=0         0x301a[7]=1
+GPIO1               0x3018[1]=0         0x3018[1]=1        0x3018[1]=1         0x3018[1]=1
+
+
+
+
+                                                                                  On
+                                        0x301e[1]=0        0x301e[1]=1         0x301e[1]=1
+                                                           0x301b[1]= 0        0x301b[1]= 1
+GPIO0               0x3018[0]=0         0x3018[0]=1        0x3018[0]=1         0x3018[0]=1
+                                        0x301e[0]=0        0x301e[0]=1         0x301e[0]=1
+
+
+
+
+                                                                      D
+                                                           0x301b[0]= 0        0x301b[0]= 1
+Note:
+
+
+
+
+                                                                    BY
+  1. If any pin is open in camera module or open in system, the pin should be configured as output.
+  2. If any pin shares same bus with other devices, when OV5640 is set to standby mode and other
+device is driving the bus, the pin should be set to input/High-z. If any pin shares same bus with
+other devices, when both OV5640 and other devices are set to standby mode, one pin should set to
+
+
+
+
+                                                           for
+output to drive the bus and other pin should set to input/high-z.
+
+4.5 YUV Sequence
+                                                  al
+  The YUV sequence of OV5640 output image should match with baseband chip/ISP to get correct
+image.
+                                               nti
+0x4300[0:1] control YUV sequence
+//Y U Y V
+write_i2c(0x4300, 0x30);
+                                         de
+
+
+//Y V Y U
+write_i2c(0x4300, 0x31);
+                                  nfi
+
+
+
+//V Y U Y
+write_i2c(0x4300, 0x33);
+                            Co
+
+
+
+
+//U Y V Y
+write_i2c(0x4300, 0x32);
+                    on
+
+
+
+
+4.6 Mirror and Flip
+  Since OV5640 is a BSI sensor, the light go to sensor from backside of sensor. So the image
+          isi
+
+
+
+
+without mirror/flip looks mirror. The image with mirror looks normal.
+
+i2c_salve_Address = 0x78;
+        iV
+
+
+
+
+MIRROR (default)
+   n
+
+
+
+
+reg3820 = read_i2c(0x3820);
+Om
+
+
+
+
+reg3820 = reg3820 & 0xf9; // flip off
+write_i2c(0x3820, reg3820);
+reg3821 = read_i2c(0x3821);
+
+29                                                             MIRROR        Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+reg3821 = reg3821 | 0x06;   // mirror on
+
+
+
+
+                                                                    ly
+write_i2c(0x3821, reg3821);
+
+FLIP
+
+
+
+
+                                                                 On
+reg3820 = read_i2c(0x3820);
+reg3820 = reg3820 | 0x06;   // flip on
+write_i2c(0x3820, reg3820);
+reg3821 = read_i2c(0x3821);
+
+
+
+
+                                                         D
+reg3821 = reg3821 & 0xf9; // mirror off
+write_i2c(0x3821, reg3821);
+
+
+
+
+                                                       BY
+                                                      FLIP
+MIRROR&FLIP
+
+
+
+
+                                                   for
+reg3820 = read_i2c(0x3820);
+reg3820 = reg3820 | 0x06;   // flip on
+write_i2c(0x3820, reg3820);
+reg3821 = read_i2c(0x3821);
+reg3821 = reg3821 | 0x06;   // mirror on
+                                              al
+                                           nti
+write_i2c(0x3821, reg3821)
+                                       de
+
+                                                   MIRROR&FLIP
+                                 nfi
+
+
+
+Normal
+
+reg3820 = read_i2c(0x3820);
+reg3820 = reg3820 & 0xf9; // flip off
+                          Co
+
+
+
+
+write_i2c(0x3820, reg3820);
+reg3821 = read_i2c(0x3821);
+reg3821 = reg3821 & 0xf9; // mirror off
+write_i2c(0x3821, reg3821);
+                   on
+
+
+
+
+                                                     NORML
+           isi
+   n     iV
+Om
+
+
+
+
+30                                                           Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                     ly
+4.7 Test Pattern
+Color bar
+
+
+
+
+                                                                                  On
+write_i2c(0x503d, 0x80);
+write_i2c(0x4741, 0x00);
+
+
+
+
+                                                                      D
+                                                                    BY
+                                                                 Color bar
+Color square
+write_i2c(0x503d, 0x82);
+
+
+
+
+                                                              for
+write_i2c(0x4741, 0x0);
+
+
+
+                                                    al
+                                                 nti
+                                                                  Color square
+                                         de
+
+
+4.8 Remove Light Band
+                                  nfi
+
+
+
+  OV5640_set_bandingfilter() function set banding filters automatically in camera driver.
+                           Co
+
+
+
+
+                                              n          n
+  Light band is removed by set exposure to          (         for 60Hz) seconds. The banding filter
+                                             100        120
+                                        n      n
+value tell OV5640 how many lines is          (     for 60Hz) seconds.
+                                       100   120
+                                 1           1
+                   on
+
+
+
+
+                               100         100           sysclk
+ Banding _ filter _ 50hz=              =            =
+                          line _ period HTS ×sysclk HTS ×100
+          isi
+
+
+
+
+                                1           1
+                               120         120       sysclk
+ Banding _ filter _ 60hz=              =           =
+        iV
+
+
+
+
+                          line _ period HTS ×sysclk HTS ×120
+
+  HTS = register {0x380c, 0x380d}
+   n
+Om
+
+
+
+
+  sysclk could be calculated by the function OV5640_get_sysclk().
+
+
+
+
+31                                                                           Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+4.9 User Interface Functions
+
+
+
+
+                                                                ly
+4.9.1 Brightness
+
+
+
+
+                                                             On
+Brightness +4
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x40);
+write_i2c(0x5588, 0x01);
+
+
+
+
+                                                       D
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+
+                                                     BY
+Brightness +3
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x30);
+write_i2c(0x5588, 0x01);
+
+
+
+
+                                                   for
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Brightness +2
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x20);
+                                                al
+                                             nti
+write_i2c(0x5588, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                                        de
+
+Brightness +1
+write_i2c(0x3212, 0x03); // start group 3
+                                  nfi
+
+
+
+write_i2c(0x5587, 0x10);
+write_i2c(0x5588, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                           Co
+
+
+
+
+Default Brightness
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x00);
+                   on
+
+
+
+
+write_i2c(0x5588, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+          isi
+
+
+
+
+Brightness -1
+write_i2c(0x3212, 0x03); // start group 3
+        iV
+
+
+
+
+write_i2c(0x5587, 0x10);
+write_i2c(0x5588, 0x09);
+write_i2c(0x3212, 0x13); // end group 3
+   n
+
+
+
+
+write_i2c(0x3212, 0xa3); // launch group 3
+Om
+
+
+
+
+32                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Brightness -2
+
+
+
+
+                                                                ly
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x20);
+write_i2c(0x5588, 0x09);
+
+
+
+
+                                                             On
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Brightness -3
+
+
+
+
+                                                       D
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x30);
+
+
+
+
+                                                     BY
+write_i2c(0x5588, 0x09);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Brightness -4
+
+
+
+
+                                                   for
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5587, 0x40);
+write_i2c(0x5588, 0x09);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                                                al
+                                             nti
+4.9.2 Contrast
+Contrast +3
+                                        de
+
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x2c);
+write_i2c(0x5585, 0x1c);
+                                  nfi
+
+
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                           Co
+
+
+
+
+Contrast +2
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x28);
+write_i2c(0x5585, 0x18);
+write_i2c(0x3212, 0x13); // end group 3
+                   on
+
+
+
+
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Contrast +1
+          isi
+
+
+
+
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x24);
+        iV
+
+
+
+
+write_i2c(0x5585, 0x10);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+   n
+Om
+
+
+
+
+33                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Contrast Standard
+
+
+
+
+                                                                ly
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x20);
+write_i2c(0x5585, 0x00);
+
+
+
+
+                                                             On
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Contrast -1
+
+
+
+
+                                                       D
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x1c);
+
+
+
+
+                                                     BY
+write_i2c(0x5585, 0x1c);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Contrast -2
+
+
+
+
+                                                   for
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x18);
+write_i2c(0x5585, 0x18);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                                                al
+                                             nti
+Contrast -3
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5586, 0x14);
+write_i2c(0x5585, 0x14);
+                                        de
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                                  nfi
+
+
+
+4.9.3 Saturation
+                           Co
+
+
+
+
+Saturation +3
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+write_i2c(0x5382, 0x5a);
+write_i2c(0x5383, 0x06);
+                   on
+
+
+
+
+write_i2c(0x5384, 0x2b);
+write_i2c(0x5385, 0xab);
+write_i2c(0x5386, 0xd6);
+          isi
+
+
+
+
+write_i2c(0x5387, 0xda);
+write_i2c(0x5388, 0xd6);
+        iV
+
+
+
+
+write_i2c(0x5389, 0x04);
+write_i2c(0x538b, 0x98);
+write_i2c(0x538a, 0x01);
+   n
+
+
+
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+Om
+
+
+
+
+34                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Saturation +2
+
+
+
+
+                                                                ly
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+write_i2c(0x5382, 0x5a);
+
+
+
+
+                                                             On
+write_i2c(0x5383, 0x06);
+write_i2c(0x5384, 0x24);
+write_i2c(0x5385, 0x8f);
+write_i2c(0x5386, 0xb3);
+
+
+
+
+                                                       D
+write_i2c(0x5387, 0xb6);
+write_i2c(0x5388, 0xb3);
+
+
+
+
+                                                     BY
+write_i2c(0x5389, 0x03);
+write_i2c(0x538b, 0x98);
+write_i2c(0x538a, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+
+                                                   for
+Saturation +1
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+write_i2c(0x5382, 0x5a);
+write_i2c(0x5383, 0x06);
+                                                al
+                                             nti
+write_i2c(0x5384, 0x1f);
+write_i2c(0x5385, 0x7a);
+write_i2c(0x5386, 0x9a);
+write_i2c(0x5387, 0x9c);
+                                        de
+
+write_i2c(0x5388, 0x9a);
+write_i2c(0x5389, 0x02);
+                                  nfi
+
+
+
+write_i2c(0x538b, 0x98);
+write_i2c(0x538a, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                           Co
+
+
+
+
+Saturation Standard
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+                   on
+
+
+
+
+write_i2c(0x5382, 0x5a);
+write_i2c(0x5383, 0x06);
+write_i2c(0x5384, 0x1a);
+          isi
+
+
+
+
+write_i2c(0x5385, 0x66);
+write_i2c(0x5386, 0x80);
+write_i2c(0x5387, 0x82);
+        iV
+
+
+
+
+write_i2c(0x5388, 0x80);
+write_i2c(0x5389, 0x02);
+write_i2c(0x538b, 0x98);
+   n
+
+
+
+
+write_i2c(0x538a, 0x01);
+Om
+
+
+
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+35                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Saturation -1
+
+
+
+
+                                                                ly
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+write_i2c(0x5382, 0x5a);
+
+
+
+
+                                                             On
+write_i2c(0x5383, 0x06);
+write_i2c(0x5384, 0x15);
+write_i2c(0x5385, 0x52);
+write_i2c(0x5386, 0x66);
+
+
+
+
+                                                       D
+write_i2c(0x5387, 0x68);
+write_i2c(0x5388, 0x66);
+
+
+
+
+                                                     BY
+write_i2c(0x5389, 0x02);
+write_i2c(0x538b, 0x98);
+write_i2c(0x538a, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+
+                                                   for
+Saturation -2
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+write_i2c(0x5382, 0x5a);
+write_i2c(0x5383, 0x06);
+                                                al
+                                             nti
+write_i2c(0x5384, 0x10);
+write_i2c(0x5385, 0x3d);
+write_i2c(0x5386, 0x4d);
+write_i2c(0x5387, 0x4e);
+                                        de
+
+write_i2c(0x5388, 0x4d);
+write_i2c(0x5389, 0x01);
+                                  nfi
+
+
+
+write_i2c(0x538b, 0x98);
+write_i2c(0x538a, 0x01);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                           Co
+
+
+
+
+Saturation -3
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5381, 0x1c);
+                   on
+
+
+
+
+write_i2c(0x5382, 0x5a);
+write_i2c(0x5383, 0x06);
+write_i2c(0x5384, 0x0c);
+          isi
+
+
+
+
+write_i2c(0x5385, 0x30);
+write_i2c(0x5386, 0x3d);
+write_i2c(0x5387, 0x3e);
+        iV
+
+
+
+
+write_i2c(0x5388, 0x3d);
+write_i2c(0x5389, 0x01);
+write_i2c(0x538b, 0x98);
+   n
+
+
+
+
+write_i2c(0x538a, 0x01);
+Om
+
+
+
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+36                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+4.9.4 EV
+
+
+
+
+                                                                ly
+EV +3
+write_i2c(0x3a0f, 0x60);
+
+
+
+
+                                                             On
+write_i2c(0x3a10, 0x58);
+write_i2c(0x3a11, 0xa0);
+write_i2c(0x3a1b, 0x60);
+write_i2c(0x3a1e, 0x58);
+
+
+
+
+                                                      D
+write_i2c(0x3a1f, 0x20);
+
+EV +2
+
+
+
+
+                                                    BY
+write_i2c(0x3a0f, 0x50);
+write_i2c(0x3a10, 0x48);
+write_i2c(0x3a11, 0x90);
+write_i2c(0x3a1b, 0x50);
+
+
+
+
+                                                   for
+write_i2c(0x3a1e, 0x48);
+write_i2c(0x3a1f, 0x20);
+
+EV +1
+write_i2c(0x3a0f, 0x40);                    al
+write_i2c(0x3a10, 0x38);
+write_i2c(0x3a11, 0x71);
+                                         nti
+write_i2c(0x3a1b, 0x40);
+write_i2c(0x3a1e, 0x38);
+write_i2c(0x3a1f, 0x10);
+                                    de
+
+
+EV Standard
+write_i2c(0x3a0f, 0x38);
+                              nfi
+
+
+
+write_i2c(0x3a10, 0x30);
+write_i2c(0x3a11, 0x61);
+write_i2c(0x3a1b, 0x38);
+                           Co
+
+
+
+
+write_i2c(0x3a1e, 0x30);
+write_i2c(0x3a1f, 0x10);
+
+EV -1
+                   on
+
+
+
+
+write_i2c(0x3a0f, 0x30);
+write_i2c(0x3a10, 0x28);
+write_i2c(0x3a11, 0x61);
+write_i2c(0x3a1b, 0x30);
+          isi
+
+
+
+
+write_i2c(0x3a1e, 0x28);
+write_i2c(0x3a1f, 0x10);
+        iV
+
+
+
+
+EV -2
+write_i2c(0x3a0f, 0x20);
+   n
+
+
+
+
+write_i2c(0x3a10, 0x18);
+write_i2c(0x3a11, 0x41);
+Om
+
+
+
+
+write_i2c(0x3a1b, 0x20);
+write_i2c(0x3a1e, 0x18);
+write_i2c(0x3a1f, 0x10);
+
+37                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                ly
+EV -3
+write_i2c(0x3a0f, 0x10);
+write_i2c(0x3a10, 0x08);
+
+
+
+
+                                                             On
+write_i2c(0x3a1b, 0x10);
+write_i2c(0x3a1e, 0x08);
+write_i2c(0x3a11, 0x20);
+write_i2c(0x3a1f, 0x10);
+
+
+
+
+                                                       D
+                                                     BY
+4.9.5 Light Mode
+Auto
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x3406, 0x00);
+write_i2c(0x3400, 0x04);
+
+
+
+
+                                                   for
+write_i2c(0x3401, 0x00);
+write_i2c(0x3402, 0x04);
+write_i2c(0x3403, 0x00);
+write_i2c(0x3404, 0x04);                        al
+write_i2c(0x3405, 0x00);
+write_i2c(0x3212, 0x13); // end group 3
+                                             nti
+write_i2c(0x3212, 0xa3); // lanuch group 3
+
+Sunny
+                                        de
+
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x3406, 0x01);
+write_i2c(0x3400, 0x06);
+                                  nfi
+
+
+
+write_i2c(0x3401, 0x1c);
+write_i2c(0x3402, 0x04);
+write_i2c(0x3403, 0x00);
+                           Co
+
+
+
+
+write_i2c(0x3404, 0x04);
+write_i2c(0x3405, 0xf3);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // lanuch group 3
+                   on
+
+
+
+
+Office
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x3406, 0x01);
+           isi
+
+
+
+
+write_i2c(0x3400, 0x05);
+write_i2c(0x3401, 0x48);
+         iV
+
+
+
+
+write_i2c(0x3402, 0x04);
+write_i2c(0x3403, 0x00);
+write_i2c(0x3404, 0x07);
+   n
+
+
+
+
+write_i2c(0x3405, 0xcf);
+write_i2c(0x3212, 0x13); // end group 3
+Om
+
+
+
+
+write_i2c(0x3212, 0xa3); // lanuch group 3
+
+Cloudy
+
+38                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x3212, 0x03); // start group 3
+
+
+
+
+                                                                ly
+write_i2c(0x3406, 0x01);
+write_i2c(0x3400, 0x06);
+write_i2c(0x3401, 0x48);
+
+
+
+
+                                                             On
+write_i2c(0x3402, 0x04);
+write_i2c(0x3403, 0x00);
+write_i2c(0x3404, 0x04);
+write_i2c(0x3405, 0xd3);
+
+
+
+
+                                                       D
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // lanuch group 3
+
+
+
+
+                                                     BY
+Home
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x3406, 0x01);
+write_i2c(0x3400, 0x04);
+
+
+
+
+                                                   for
+write_i2c(0x3401, 0x10);
+write_i2c(0x3402, 0x04);
+write_i2c(0x3403, 0x00);
+write_i2c(0x3404, 0x08);
+write_i2c(0x3405, 0x40);
+write_i2c(0x3212, 0x13); // end group 3
+                                                al
+                                             nti
+write_i2c(0x3212, 0xa3); // lanuch group 3
+
+
+4.9.6 Special Effects
+                                            de
+
+
+Normal (off)
+write_i2c(0x3212, 0x03); // start group 3
+                                   nfi
+
+
+
+write_i2c(0x5580, 0x06);
+write_i2c(0x5583, 0x40); // sat U
+write_i2c(0x5584, 0x10); // sat V
+                            Co
+
+
+
+
+write_i2c(0x5003, 0x08);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Blueish (cool light)
+                    on
+
+
+
+
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0xa0);
+          isi
+
+
+
+
+write_i2c(0x5584, 0x40);
+write_i2c(0x5003, 0x08);
+        iV
+
+
+
+
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+   n
+
+
+
+
+Redish (warm)
+write_i2c(0x3212, 0x03); // start group 3
+Om
+
+
+
+
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0x80);
+write_i2c(0x5584, 0xc0);
+
+39                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+write_i2c(0x5003, 0x08);
+
+
+
+
+                                                                ly
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+
+                                                             On
+Black and white
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0x80);
+
+
+
+
+                                                       D
+write_i2c(0x5584, 0x80);
+write_i2c(0x5003, 0x08);
+
+
+
+
+                                                     BY
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Sepia
+write_i2c(0x3212, 0x03); // start group 3
+
+
+
+
+                                                   for
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0x40);
+write_i2c(0x5584, 0xa0);
+write_i2c(0x5003, 0x08);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                                                al
+                                             nti
+Negative
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x40);
+                                        de
+
+write_i2c(0x5003, 0x08);
+write_i2c(0x5583, 0x40); // sat U
+                                  nfi
+
+
+
+write_i2c(0x5584, 0x10); // sat V
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+                           Co
+
+
+
+
+Greenish
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0x60);
+                   on
+
+
+
+
+write_i2c(0x5584, 0x60);
+write_i2c(0x5003, 0x08);
+write_i2c(0x3212, 0x13); // end group 3
+          isi
+
+
+
+
+write_i2c(0x3212, 0xa3); // launch group 3
+
+Overexposure
+        iV
+
+
+
+
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x1e);
+write_i2c(0x5583, 0xf0);
+   n
+
+
+
+
+write_i2c(0x5584, 0xf0);
+Om
+
+
+
+
+write_i2c(0x5003, 0x08);
+write_i2c(0x3212, 0x13); // end group 3
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+40                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                     ly
+Solarize
+write_i2c(0x3212, 0x03); // start group 3
+write_i2c(0x5580, 0x06);
+
+
+
+
+                                                                                  On
+write_i2c(0x5583, 0x40); // sat U
+write_i2c(0x5584, 0x10); // sat V
+write_i2c(0x5003, 0x09);
+write_i2c(0x3212, 0x13); // end group 3
+
+
+
+
+                                                                      D
+write_i2c(0x3212, 0xa3); // launch group 3
+
+
+
+
+                                                                    BY
+4.9.7 Night Mode
+   When night mode is turned on, dummy lines is inserted automatically and the frame rate is
+decreased. The total dummy line inserted in controlled by register 0x3a02, 0x3a03 for 50hz light
+
+
+
+
+                                                           for
+and 0x3a14, 0x3a15 for 60hz light. The night mode on/off switch is controlled by register 0x3a00
+bit[2].
+
+Night Mode On
+   temp = read_i2c(0x3a00);                       al
+   temp = temp | 0x04;
+   write_i2c(0x3a00, temp);
+                                               nti
+Night Mode Off
+   temp = read_i2c(0x3a00);
+                                         de
+
+   temp = temp & 0xfb;
+   write_i2c(0x3a00, temp);
+                                  nfi
+
+
+
+4.7.8 Banding Filter Selection
+  The camera driver of OV5640 supports banding filter calculation. So there is no need to set
+                           Co
+
+
+
+
+banding filter manually. There are 4 options for banding filter, they are
+Off
+    temp = read_i2c(0x3a00);
+    temp = temp & 0xdf;        // turn off banding filter
+                    on
+
+
+
+
+    write_i2c(0x3a00, temp);
+
+Manual 50Hz
+          isi
+
+
+
+
+   write_i2c(0x3c00, 04); // set to 50Hz
+   write_i2c(0x3c01, 80); // manual banding filter
+   temp = read_i2c(0x3a00);
+        iV
+
+
+
+
+   temp = temp | 0x20;      // turn on banding filter
+   write_i2c(0x3a00, temp);
+   n
+
+
+
+
+Manual 60Hz
+Om
+
+
+
+
+   write_i2c(0x3c00, 00); // set to 60Hz
+   write_i2c(0x3c01, 80); // manual banding filter
+   temp = read_i2c(0x3a00);
+
+41                                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+     temp = temp | 0x20;      // turn on banding filter
+
+
+
+
+                                                                                        ly
+     write_i2c(0x3a00, temp);
+
+Auto Detection
+
+
+
+
+                                                                                     On
+   write_i2c(0x3c01, 00); // auto banding filter
+   temp = read_i2c(0x3a00);
+   temp = temp & 0xdf;      // turn off banding filter
+   write_i2c(0x3a00, temp);
+
+
+
+
+                                                                        D
+  The auto detection function depends on input clock. If input clock is not 24Mhz, please contact
+
+
+
+
+                                                                      BY
+with OmniVision local FAE for setting update.
+
+
+4.10 Auto Focus
+
+
+
+
+                                                             for
+4.10.1 Embedded Auto Focus Solution
+   The auto focus function of OV5640 is controlled by built-in micro-controller, and the AF driver
+is also built in OV5640 sensor. The firmware of micro-controller is downloaded from host. After
+                                                   al
+firmware is running, the built-in micro-controller of OV5647 read auto focus information from
+sensor, calculate the focus position and driver VCM to the position. The host controls the function
+                                                nti
+of built-in micro-controller by I2C commends.
+
+4.10.2 I2C Commands for Auto Focus
+                                          de
+
+Register name Address Description               Value
+                                    nfi
+
+
+
+CMD_MAIN         0x3022 Auto focus main         0x03 - Trig Single Auto Focus
+                        commend register        0x06 - Pause Auto Focus
+                                                0x08 - Release Focus
+                                                0x12 - Re-launch Focus Zones
+                            Co
+
+
+
+
+                                                0x00 – command is finished
+CMD_ACK          0x3023 ACK of commend          0x00 - Commend is finished
+                                                0x01 - Commend is running
+                     on
+
+
+
+
+FW_STATUS 0x3029 Status of focus                0x7F - S_FIRWARE
+                                                        Firmware is downloaded and not run.
+                                                        Cause 1 MCU is off
+           isi
+
+
+
+
+                                                        Cause 2 Firmware is not correct.
+                                                0x7E - S_STARTUP
+                                                        Firmware is initializing.
+         iV
+
+
+
+
+                                                0x70 - S_IDLEIdle state,
+                                                        focus is released. lens is located at the
+                                                        furthest position.
+   n
+
+
+
+
+                                                0x00 - S_FOCUSING
+                                                        Auto Focus is running.
+Om
+
+
+
+
+                                                0x10 S_FOCUSED
+                                                        Auto Focus is completed.
+
+
+42                                                                             Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Note: The MCU will auto clear CMD_MAIN to zero after the command is receipt, and auto clear
+
+
+
+
+                                                                                        ly
+CMD_ACK to zero when the command is completed.
+
+
+
+
+                                                                                     On
+4.10.3 AF Sequence
+There is registers read and written by using OV5640 auto focus firmware sequence,
+The auto focus steps as below:
+
+
+
+
+                                                                         D
+     1. Download firmware
+        when enter preview for the first time
+
+
+
+
+                                                                       BY
+     2. Auto focus
+        when capture
+     3. Release focus
+
+
+
+
+                                                              for
+        when finished capture and return to prreview
+
+4.10.4 Download firmware
+                                                    al
+   After initial OV5640, the AF firmware can be download. It is same as download the initial
+setting. To speedup firmware download, I2c multiple bytes write is highly recommended.
+                                                 nti
+  After download the firmware, please check the registers below:
+MCU on:0x3000 BIT6=0 BIT5=0 0x3004 BIT6=1 BIT5=1
+                                           de
+
+AFC on :0x3001 BIT6=00x3005 BIT6=1
+
+4.10.5 Auto focus
+                                     nfi
+
+
+
+Auto focus should be completed before capture sequence started.
+     1. Write 0x03 to register 0x3022 to start single focus
+                             Co
+
+
+
+
+     2. read back register 0x3029, if the read back value is 0x10, then focus is finished.
+     3. Write 0x06 to register 0x3022 to pause auto focus. Lens will stay in current focus position.
+                     on
+
+
+
+
+4.10.6 Release Focus
+After capture , Write 0x08 to register 0x3022 to release the position of lens, let the lens move back
+infinite.
+           isi
+
+
+
+
+4.11 Capture Sequence
+         iV
+
+
+
+
+4.11.1 Shutter
+   n
+
+
+
+
+  The shutter of OV5640 controls exposure time. The unit of shutter is line period. Shutter value
+Om
+
+
+
+
+has limitation for each resolution. The maximum shutter value is VTS(0x380e, 0x380f) - 4.
+
+
+
+43                                                                              Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+Shutter register value is 16 multiple exposure lines. The shutter value are stored in 3 registers,
+
+
+
+
+                                                                                         ly
+reg0x3500, reg0x3501,reg3502 .
+
+Shutter = (reg0x3500<<12) + (reg0x3501<<4) + (reg3502>>4);
+
+
+
+
+                                                                                      On
+4.11.2 Gain
+Gain is stored in reg0x350a and Reg0x350b.
+
+
+
+
+                                                                         D
+Gain = ((reg0x350a & 03)<<4) + (reg0x350b>>4);
+
+
+
+
+                                                                       BY
+4.11.3 Dummy Lines and Dummy Pixels
+   If enable auto-night mode of OV5640, the dummy lines are automatic inserted. The number of
+dummy lines are controled by register {0x3a02[3:0], 0x3a03} for 60Hz and {0x3a14[3:0], 0x3a15}
+
+
+
+
+                                                              for
+for 50Hz.
+  Dummy pixels are used to adjust timing. Please adjust HTS register {0x380c, 0x380d} to insert
+dummy pixels.
+                                                    al
+4.11.4 Capture Sequence
+                                                 nti
+4.11.4.1 Auto Focus
+                                           de
+
+  Trigger single auto focus
+  Pause auto focus (hold lens at focused position)
+                                    nfi
+
+
+
+4.11.4.2 Read Preview Registers
+  Read preview_shutter
+                              Co
+
+
+
+
+  Read preview_gain
+  Read preview_HTS
+  Read preview_sysclk
+  Read preview_bining_factor B
+                     on
+
+
+
+
+4.11.4.3 Change Resolution to Capture
+          isi
+
+
+
+
+  Download Capture setting. Turn off AGC/AEC.
+        iV
+
+
+
+
+4.11.4.4 Read Capture Register Values
+  Read capture _HTS
+   n
+
+
+
+
+  Read capture _VTS
+Om
+
+
+
+
+  Read capture_banding_filter
+  Read capture SYSCLK
+
+
+44                                                                              Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                      ly
+4.11.4.5 Preview Gain/Exposure to Capture/Gain Exposure
+
+
+
+
+                                                                                   On
+ The shutter of capture should have same time as preview.
+                                           capture _ PCLK preview _ HTS
+ capture _ shutter = preview _ shutter ×                 ×              ×B
+                                           preview _ PCLK capture _ HTS
+ capture _ gain= preview _ gain
+
+
+
+
+                                                                       D
+  Where B is binning factor. B=1 for OV5640.
+
+
+
+
+                                                                     BY
+   Under strong light, when preview_shutter = 1, after calculation capture_shutter=0 due to error of
+integer calculation. To avoid such issue, we may calculate like this
+  preview _ shutter =capture _ shutter
+                                     capture _ PCLK preview _ HTS
+
+
+
+
+                                                            for
+  capture _ gain= preview _ gain×                    ×                 ×B
+                                     preview _ PCLK capture _ HTS
+
+
+4.11.4.6 Gain to Exposure and Capture Banding Filter
+                                                   al
+  gain_exposure = capture_shutter*capture_gain;
+                                                nti
+  If ( gain_exposure < capture_banding_filter) {
+    // capture_shutter < 1/100
+    capture_shutter = gain_exposure;
+                                           de
+
+    capture_gain = gain_exposure/capture_shutter;
+  }
+                                   nfi
+
+
+
+  else {
+    if ( gain_exposure > (capture_VTS -4)) {
+          // exposure reach maximum
+          capture_shutter = capture_VTS -4;
+                            Co
+
+
+
+
+          capture_gain = gain_exposure/capture_shutter;
+    }
+    else {
+    // 1/100 < exposure < max, capture_shutter = N * capture_banding_filter
+                    on
+
+
+
+
+    capture_shutter = int (gain_exposure/capture_banding_filter) * capture_banding_filter;
+    capture_gain = gain_exposure/capture_shutter;
+    }
+          isi
+
+
+
+
+  }
+        iV
+
+
+
+
+4.11.4.7 Write gain/exposure value
+  Write capture_gain
+   n
+
+
+
+
+  Write capture_shutter
+Om
+
+
+
+
+45                                                                            Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+4.11.4.8 Capture
+
+
+
+
+                                                                                        ly
+     Wait for 2 Vsync
+     Capture the 3rd frame.
+
+
+
+
+                                                                                     On
+4.11.4.9 Back to Preview
+// release auto focus, release lens back to infinite.
+
+
+
+
+                                                                        D
+//Write Registers, Change to preview
+//Start AG/AE
+
+
+
+
+                                                                      BY
+write_i2c(0x3503, 0);
+
+4.12 Scale and Zoom
+
+
+
+
+                                                             for
+   To use scale/zoom function, the ISP scale 0x5001[5] must be set to '1'. To make sure
+zoom/scale changes smoothly, I2c group write is highly recommended.
+
+4.12.1 Scale                                          al
+   OV5640 ISP support down scale. Images could be scaled down to any size less than 2592x1944.
+                                                   nti
+If the aspect ratio of output image is same as sensor image (4:3), adjust register DVPHO and
+DVPVO to get the desired image size. For example, to get 2048x1536 output
+     DVPHO = 2048
+                                            de
+
+     DVPVO = 1536
+     H offset = 16
+                                     nfi
+
+
+
+     Y offset = 4
+write_i2c(0x3212, 0x03);        // start group 3
+write_i2c(0x3808, 0x08);        // DVPHO = 2048
+                              Co
+
+
+
+
+write_i2c(0x3809, 0x00);        // DVP HO
+write_i2c(0x380a, 0x06);        // DVPVO = 1536
+write_i2c(0x380b, 0x00);        // DVPVO
+write_i2c(0x3810, 0x00);        // H offset = 16
+                     on
+
+
+
+
+write_i2c(0x3811, 0x10);        // H offset
+write_i2c(0x3812, 0x00);        // V offset = 4
+write_i2c(0x3813, 0x04);        // V offset
+           isi
+
+
+
+
+write_i2c(0x3212, 0x13);        // end group 3
+write_i2c(0x3212, 0xa3);        // launch group 3
+         iV
+
+
+
+
+ If the aspect ratio of output image is different as sensor image (not 4:3), then need to adjust X
+offset and Y offset to clip input image to same aspect ratio as output image. For example, to get
+1280x1024 output
+   n
+
+
+
+
+     DVPHO = 1280
+Om
+
+
+
+
+     DVPVO = 1024
+     input image height = 1944
+
+46                                                                             Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+     input image width = 1944 * 1280/1024 = 2430
+
+
+
+
+                                                                                     ly
+     X offset = 16
+     Y offset = 4 + (2592 - 2430)/2 = 85
+
+
+
+
+                                                                                  On
+write_i2c(0x3212, 0x03);      // start group 3
+write_i2c(0x3808, 0x05);      // DVPHO = 1280
+write_i2c(0x3809, 0x00);      // DVP HO
+write_i2c(0x380a, 0x04);      // DVPVO = 1024
+
+
+
+
+                                                                      D
+write_i2c(0x380b, 0x00);      // DVPVO
+write_i2c(0x3810, 0x00);      // H offset = 16
+
+
+
+
+                                                                    BY
+write_i2c(0x3811, 0x10);      // H offset
+write_i2c(0x3812, 0x00);      // V offset = 85
+write_i2c(0x3813, 0x55);      // V offset
+write_i2c(0x3212, 0x13);      // end group 3
+write_i2c(0x3212, 0xa3);      // launch group 3
+
+
+
+
+                                                           for
+4.12.2 Digital Zoom
+   For any image output size less than 2592x1944, increase X offset and Y offset in such way that
+                                                  al
+the aspect ratio of input image match with aspect ratio of output image, digital zoom function is
+implemented by this way. For example, when output image is 1600x1200
+                                               nti
+Digital Zoom 1x
+     DVPHO = 1600
+                                           de
+
+     DVPVO = 1200
+     X offset = 16
+                                   nfi
+
+
+
+     Y offset = 4
+write_i2c(0x3212, 0x03);      // start group 3
+write_i2c(0x3808, 0x06);      // DVPHO = 1600
+                            Co
+
+
+
+
+write_i2c(0x3809, 0x40);      // DVP HO
+write_i2c(0x380a, 0x04);      // DVPVO = 1200
+write_i2c(0x380b, 0xb0);      // DVPVO
+write_i2c(0x3810, 0x00);      // H offset = 16
+write_i2c(0x3811, 0x10);      // H offset
+                     on
+
+
+
+
+write_i2c(0x3812, 0x00);      // V offset = 4
+write_i2c(0x3813, 0x04);      // V offset
+write_i2c(0x3212, 0x13);      // end group 3
+           isi
+
+
+
+
+write_i2c(0x3212, 0xa3);      // launch group 3
+         iV
+
+
+
+
+Digital Zoom 1.5x
+     DVPHO = 1600
+     DVPVO = 1200
+   n
+
+
+
+
+     input image width = 2592/1.5 = 1728 > 1600
+Om
+
+
+
+
+     input image height = 1944/1.5 = 1296 > 1200
+
+
+
+47                                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+     X offset = 16 + (2592 – 1728)/2 = 448
+
+
+
+
+                                                                ly
+     Y offset = 4 + (1944 – 1296)/2 = 328
+write_i2c(0x3212, 0x03);      // start group 3
+
+
+
+
+                                                             On
+write_i2c(0x3808, 0x06);      // DVPHO = 1600
+write_i2c(0x3809, 0x40);      // DVP HO
+write_i2c(0x380a, 0x04);      // DVPVO = 1200
+write_i2c(0x380b, 0xb0);      // DVPVO
+
+
+
+
+                                                       D
+write_i2c(0x3810, 0x01);      // H offset = 448
+write_i2c(0x3811, 0xc0);      // H offset
+
+
+
+
+                                                     BY
+write_i2c(0x3812, 0x01);      // V offset = 328
+write_i2c(0x3813, 0x48);      // V offset
+write_i2c(0x3212, 0x13);      // end group 3
+write_i2c(0x3212, 0xa3);      // launch group 3
+
+
+
+
+                                                   for
+                                                al
+                                             nti
+                                         de
+                                  nfi
+                           Co
+                    on
+           isi
+   n     iV
+Om
+
+
+
+
+48                                                       Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                           ly
+Appendix I Sample Code of Camera Driver
+
+
+
+
+                                                                                        On
+int m_iCombo_NightMode = 0;
+
+int XVCLK = 2400; // real clock/10000
+int preview_sysclk, preview_HTS, preview_VTS;
+int AE_Target = 52;
+int AE_high, AE_low;
+
+
+
+
+                                                                                 D
+int OV5640_init_setting()
+
+
+
+
+                                                                               BY
+{
+      // initialize OV5640
+      int regInit[] =
+      {
+                   //
+                   //OV5640 setting Version History
+                   //dated 04/08/2010 A02
+
+
+
+
+                                                                              for
+                   //--Based on v08 release
+                   //
+                   //dated 04/20/2010 A03
+                   //--Based on V10 release
+                   //
+                   //dated 04/22/2010 A04                       al
+                   //--Based on V10 release
+                   //--updated ccr & awb setting
+                   //
+                                                             nti
+                   //dated 04/22/2010 A06
+                   //--Based on A05 release
+                   //--Add pg setting
+                   //
+                                                      de
+
+                   //dated 05/19/2011 A09
+                   //--changed pchg 3708 setting
+
+                 0x3008, 0x42,    // software power down
+                                              nfi
+
+
+
+                 0x3103, 0x03,    // sysclk from pll
+                 0x3017, 0xff,    // Frex, Vsync, Href, PCLK, D[9:6] output
+                 0x3018, 0xff,    // D[5:0], GPIO[1:0] output
+                 0x3034, 0x1a,    // PLL, MIPI 10-bit
+                                     Co
+
+
+
+
+                 0x3037, 0x13,    // PLL
+                 0x3108, 0x01,    // clock divider
+                 0x3630, 0x36,
+                 0x3631, 0x0e,
+                 0x3632, 0xe2,
+                 0x3633, 0x12,
+                           on
+
+
+
+
+                 0x3621, 0xe0,
+                 0x3704, 0xa0,
+                 0x3703, 0x5a,
+                 0x3715, 0x78,
+             isi
+
+
+
+
+                 0x3717, 0x01,
+                 0x370b, 0x60,
+                 0x3705, 0x1a,
+                 0x3905, 0x02,
+           iV
+
+
+
+
+                 0x3906, 0x10,
+                 0x3901, 0x0a,
+                 0x3731, 0x12,
+                 0x3600, 0x08,    // VCM debug
+   n
+
+
+
+
+                 0x3601, 0x33,    // VCM debug
+                 0x302d, 0x60,    // system control
+Om
+
+
+
+
+                 0x3620, 0x52,
+                 0x371b, 0x20,
+                 0x471c, 0x50,
+
+
+
+49                                                                                  Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+           0x3a13, 0x43,   // pre-gain = 1.05x
+
+
+
+
+                                                                                                 ly
+           0x3a18, 0x00,   // AEC gain ceiling = 7.75x
+           0x3a19, 0x7c,   // AEC gain ceiling
+           0x3635, 0x13,
+           0x3636, 0x03,
+
+
+
+
+                                                                                              On
+           0x3634, 0x40,
+           0x3622, 0x01,
+
+           //50/60Hz detection
+           0x3c01, 0x34, // sum auto, band counter enable, threshold = 4
+
+
+
+
+                                                                               D
+           0x3c04, 0x28, // threshold low sum
+           0x3c05, 0x98, // threshold high sum
+           0x3c06, 0x00, // light meter 1 threshold H
+
+
+
+
+                                                                             BY
+           0x3c07, 0x07, // light meter 1 threshold L
+           0x3c08, 0x00, // light meter 2 threshold H
+           0x3c09, 0x1c, // light meter 2 threshold L
+           0x3c0a, 0x9c, // sample number H
+           0x3c0b, 0x40, // sample number L
+           0x3810, 0x00, // X offset
+           0x3811, 0x10, // X offset
+
+
+
+
+                                                                   for
+           0x3812, 0x00, // Y offset
+           0x3708, 0x64,
+           0x4001, 0x02, // BLC start line
+           0x4005, 0x1a, // BLC always update
+           0x3000, 0x00, // enable MCU, OTP
+           0x3004, 0xff,    // enable BIST, MCU memory, MCU, OTP, STROBE, D5060, timing, array clock
+                                                            al
+           0x300e, 0x58, // MIPI 2 lane? power down PHY HS TX, PHY LP RX, DVP enable
+           0x302e, 0x00,
+                                                         nti
+           0x4300, 0x30, // YUV 422, YUYV
+           0x501f, 0x00, // ISP YUV 422
+           0x440e, 0x00,
+           0x5000, 0xa7, // LENC on, raw gamma on, BPC on, WPC on, CIP on
+                                                de
+
+           //AEC target
+           0x3a0f, 0x30,   // stable in high
+           0x3a10, 0x28,   // stable in low
+                                       nfi
+
+
+
+           0x3a1b, 0x30,   // stable out high
+           0x3a1e, 0x26,   // stable out low
+           0x3a11, 0x60,   // fast zone high
+           0x3a1f, 0x14,   // fast zone low
+                             Co
+
+
+
+
+           //LENC
+           0x5800, 0x23,
+           0x5801, 0x14,
+           0x5802, 0x0f,
+           0x5803, 0x0f,
+           0x5804, 0x12,
+                   on
+
+
+
+
+           0x5805, 0x26,
+           0x5806, 0x0c,
+           0x5807, 0x08,
+           0x5808, 0x05,
+         isi
+
+
+
+
+           0x5809, 0x05,
+           0x580a, 0x08,
+           0x580b, 0x0d,
+       iV
+
+
+
+
+           0x580c, 0x08,
+           0x580d, 0x03,
+           0x580e, 0x00,
+           0x580f, 0x00,
+   n
+
+
+
+
+           0x5810, 0x03,
+           0x5811, 0x09,
+Om
+
+
+
+
+           0x5812, 0x07,
+           0x5813, 0x03,
+           0x5814, 0x00,
+           0x5815, 0x01,
+
+
+
+50                                                                                      Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+           0x5816, 0x03,
+
+
+
+
+                                                                                        ly
+           0x5817, 0x08,
+           0x5818, 0x0d,
+           0x5819, 0x08,
+           0x581a, 0x05,
+
+
+
+
+                                                                                     On
+           0x581b, 0x06,
+           0x581c, 0x08,
+           0x581d, 0x0e,
+           0x581e, 0x29,
+           0x581f, 0x17,
+
+
+
+
+                                                                                  D
+           0x5820, 0x11,
+           0x5821, 0x11,
+           0x5822, 0x15,
+
+
+
+
+                                                                                BY
+           0x5823, 0x28,
+           0x5824, 0x46,
+           0x5825, 0x26,
+           0x5826, 0x08,
+           0x5827, 0x26,
+           0x5828, 0x64,
+           0x5829, 0x26,
+
+
+
+
+                                                                         for
+           0x582a, 0x24,
+           0x582b, 0x22,
+           0x582c, 0x24,
+           0x582d, 0x24,
+           0x582e, 0x06,
+           0x582f, 0x22,                                   al
+           0x5830, 0x40,
+           0x5831, 0x42,
+                                                        nti
+           0x5832, 0x24,
+           0x5833, 0x26,
+           0x5834, 0x24,
+           0x5835, 0x22,
+           0x5836, 0x22,
+                                                 de
+
+           0x5837, 0x26,
+           0x5838, 0x44,
+           0x5839, 0x24,
+                                       nfi
+
+
+
+           0x583a, 0x26,
+           0x583b, 0x28,
+           0x583c, 0x42,
+           0x583d, 0xce,   // LENC BR offset
+                             Co
+
+
+
+
+           //AWB
+           0x5180, 0xff,   // AWB B block
+           0x5181, 0xf2,   // AWB control
+           0x5182, 0x00,   // [7:4] max local counter, [3:0] max fast counter
+           0x5183, 0x14,   // AWB advance
+           0x5184, 0x25,
+                   on
+
+
+
+
+           0x5185, 0x24,
+           0x5186, 0x09,
+           0x5187, 0x09,
+           0x5188, 0x09,
+         isi
+
+
+
+
+           0x5189, 0x75,
+           0x518a, 0x54,
+           0x518b, 0xe0,
+       iV
+
+
+
+
+           0x518c, 0xb2,
+           0x518d, 0x42,
+           0x518e, 0x3d,
+           0x518f, 0x56,
+   n
+
+
+
+
+           0x5190, 0x46,
+           0x5191, 0xf8,   // AWB top limit
+Om
+
+
+
+
+           0x5192, 0x04,   // AWB botton limit
+           0x5193, 0x70,   // Red limit
+           0x5194, 0xf0,   // Green Limit
+           0x5195, 0xf0,   // Blue limit
+
+
+
+51                                                                               Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+           0x5196, 0x03,    // AWB control
+
+
+
+
+                                                                               ly
+           0x5197, 0x01,    // local limit
+           0x5198, 0x04,
+           0x5199, 0x12,
+           0x519a, 0x04,
+
+
+
+
+                                                                            On
+           0x519b, 0x00,
+           0x519c, 0x06,
+           0x519d, 0x82,
+           0x519e, 0x38,    // AWB control
+
+
+
+
+                                                                     D
+           //Gamma
+           0x5480, 0x01,    // BIAS plus on
+           0x5481, 0x08,
+
+
+
+
+                                                                   BY
+           0x5482, 0x14,
+           0x5483, 0x28,
+           0x5484, 0x51,
+           0x5485, 0x65,
+           0x5486, 0x71,
+           0x5487, 0x7d,
+           0x5488, 0x87,
+
+
+
+
+                                                                  for
+           0x5489, 0x91,
+           0x548a, 0x9a,
+           0x548b, 0xaa,
+           0x548c, 0xb8,
+           0x548d, 0xcd,
+           0x548e, 0xdd,                                    al
+           0x548f, 0xea,
+           0x5490, 0x1d,
+                                                         nti
+           //color matrix
+           0x5381, 0x1e,    // CMX1 for Y
+           0x5382, 0x5b,    // CMX2 for Y
+           0x5383, 0x08,    // CMX3 for Y
+                                                 de
+
+           0x5384, 0x0a,    // CMX4 for U
+           0x5385, 0x7e,    // CMX5 for U
+           0x5386, 0x88,    // CMX6 for U
+                                        nfi
+
+
+
+           0x5387, 0x7c,    // CMX7 for V
+           0x5388, 0x6c,    // CMX8 for V
+           0x5389, 0x10,    // CMX9 for V
+           0x538a, 0x01,    // sign[9]
+           0x538b, 0x98,    // sign[8:1]
+                              Co
+
+
+
+
+           //UV adjust
+           0x5580, 0x06,    // brightness on, saturation on
+           0x5583, 0x40,    // Sat U
+           0x5584, 0x10,    // Sat V
+           0x5589, 0x10,    // UV adjust th1
+                    on
+
+
+
+
+           0x558a, 0x00,    // UV adjust th2[8]
+           0x558b, 0xf8,    // UV adjust th2[7:0]
+           0x501d, 0x40,    // enable manual offset in contrast
+         isi
+
+
+
+
+           //CIP
+           0x5300, 0x08,    // sharpen-MT th1
+           0x5301, 0x30,    // sharpen-MT th2
+       iV
+
+
+
+
+           0x5302, 0x10,    // sharpen-MT off1
+           0x5303, 0x00,    // sharpen-MT off2
+           0x5304, 0x08,    // De-noise th1
+           0x5305, 0x30,    // De-noise th2
+   n
+
+
+
+
+           0x5306, 0x08,    // De-noise off1
+           0x5307, 0x16,    // De-noise off2
+Om
+
+
+
+
+           0x5309, 0x08,    // sharpen-TH th1
+           0x530a, 0x30,    // sharpen-TH th2
+           0x530b, 0x04,    // sharpen-TH off1
+           0x530c, 0x06,    // sharpen-TH off2
+
+
+
+52                                                                      Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                    ly
+                 0x5025, 0x00,
+                 0x3008, 0x02,   // wake up from software power down
+     };
+
+
+
+
+                                                                                 On
+     OV5640_write_i2c(0x3103, 0x11);         // sysclk from pad
+     OV5640_write_i2c(0x3008, 0x82);         // software reset
+
+     // delay 5ms
+     Delay(5);
+
+
+
+
+                                                                          D
+     // Write initialization table
+     for (int i=0; i<sizeof(regInit)/sizeof(int); i+=2)
+
+
+
+
+                                                                        BY
+     {
+                 OV5640_write_i2c(regInit[i], regInit[i+1]);
+     }
+
+     return 0;
+}
+
+
+
+
+                                                                       for
+int OV5640_preview_setting()
+{
+      // set OV5640 to preview mode
+      int regPreview[] =
+      {
+                 // 640x480 15fps, night mode 5fps                al
+                 // Input CLock = 24Mhz
+                 // PCLK = 17Mhz
+                                                               nti
+                 0x3035, 0x21, // PLL
+                 0x3036, 0x46, // PLL
+                 0x3c07, 0x08, // lightmeter 1 threshold[7:0]
+                 0x3820, 0x41, // flip
+                 0x3821, 0x07, // mirror
+                                                      de
+
+                 0x3814, 0x31, // timing X inc
+                 0x3815, 0x31, // timing Y inc
+                 0x3800, 0x00, // HS
+                                             nfi
+
+
+
+                 0x3801, 0x00, // HS
+                 0x3802, 0x00, // VS
+                 0x3803, 0x04, // VS
+                 0x3804, 0x0a, // HW (HE)
+                 0x3805, 0x3f, // HW (HE)
+                                    Co
+
+
+
+
+                 0x3806, 0x07, // VH (VE)
+                 0x3807, 0x9b, // VH (VE)
+                 0x3808, 0x02, // DVPHO
+                 0x3809, 0x80, // DVPHO
+                 0x380a, 0x01, // DVPVO
+                 0x380b, 0xe0, // DVPVO
+                         on
+
+
+
+
+                 0x380c, 0x07, // HTS
+                 0x380d, 0x68, // HTS
+                 0x380e, 0x03, // VTS
+                 0x380f, 0xd8, // VTS
+            isi
+
+
+
+
+                 0x3813, 0x06, // timing V offset
+                 0x3618, 0x00,
+                 0x3612, 0x29,
+          iV
+
+
+
+
+                 0x3709, 0x52,
+                 0x370c, 0x03,
+                 0x3a02, 0x0b, // 60Hz max exposure, night mode 5fps
+                 0x3a03, 0x88, // 60Hz max exposure
+   n
+
+
+
+
+                 0x3a14, 0x0b, // 50Hz max exposure, night mode 5fps
+                 0x3a15, 0x88, // 50Hz max exposure
+Om
+
+
+
+
+                 0x4004, 0x02, // BLC line number
+                 0x3002, 0x1c, // reset JFIFO, SFIFO, JPG
+                 0x3006, 0xc3, // disable clock of JPEG2x, JPEG
+                 0x4713, 0x03, // JPEG mode 3
+
+
+
+53                                                                           Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+                  0x4407, 0x04,   // Quantization sacle
+
+
+
+
+                                                                                   ly
+                  0x460b, 0x35,
+                  0x460c, 0x22,
+                  0x4837, 0x22,   // MIPI global timing
+                  0x3824, 0x02,   // PCLK manual divider
+
+
+
+
+                                                                                On
+                  0x5001, 0xa3,   // SDE on, CMX on, AWB on
+                  0x3503, 0x00,    // AEC/AGC on
+      };
+
+      // Write preview table
+
+
+
+
+                                                                         D
+      for (int i=0; i<sizeof(regPreview)/sizeof(int); i+=2)
+      {
+                  OV5640_write_i2c(regPreview[i], regPreview[i+1]);
+
+
+
+
+                                                                       BY
+      }
+
+      return 0;
+}
+
+int OV5640_video_setting()
+{
+
+
+
+
+                                                                      for
+      // set OV5640 to video mode
+      int regVideo[] =
+      {
+                 // input clock 24Mhz
+                 // PCLK 42Mhz
+                 0x3035, 0x41, // PLL                          al
+                 0x3036, 0x69, // PLL
+                 0x3c07, 0x07, // lightmeter 1 threshold[7:0]
+                                                            nti
+                 0x3820, 0x41, // flip
+                 0x3821, 0x07, // mirror
+                 0x3814, 0x31, // timing X inc
+                 0x3815, 0x31, // timing Y inc
+                 0x3800, 0x00, // HS
+                                                          de
+
+                 0x3801, 0x00, // HS
+                 0x3802, 0x00, // VS
+                 0x3803, 0xfa, // VS
+                                              nfi
+
+
+
+                 0x3804, 0x0a, // HW (HE)
+                 0x3805, 0x3f, // HW (HE)
+                 0x3806, 0x06, // VH (VE)
+                 0x3807, 0xa9, // VH (VE)
+                 0x3808, 0x05, // DVPHO
+                                    Co
+
+
+
+
+                 0x3809, 0x00, // DVPHO
+                 0x380a, 0x02, // DVPVO
+                 0x380b, 0xd0, // DVPVO
+                 0x380c, 0x07, // HTS
+                 0x380d, 0x64, // HTS
+                 0x380e, 0x02, // VTS
+                          on
+
+
+
+
+                 0x380f, 0xe4, // VTS
+                 0x3813, 0x04, // timing V offset
+                 0x3618, 0x00,
+                 0x3612, 0x29,
+             isi
+
+
+
+
+                 0x3709, 0x52,
+                 0x370c, 0x03,
+                 0x3a02, 0x02, // 60Hz max exposure
+           iV
+
+
+
+
+                 0x3a03, 0xe0, // 60Hz max exposure
+                 0x3a08, 0x00, // B50 step
+                 0x3a09, 0x6f, // B50 step
+                 0x3a0a, 0x00, // B60 step
+   n
+
+
+
+
+                 0x3a0b, 0x5c, // B60 step
+                 0x3a0e, 0x06, // 50Hz max band
+Om
+
+
+
+
+                 0x3a0d, 0x08, // 60Hz max band
+                 0x3a14, 0x02, // 50Hz max exposure
+                 0x3a15, 0xe0, // 50Hz max exposure
+                 0x4004, 0x02, // BLC line number
+
+
+
+54                                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+                 0x3002, 0x1c,   // reset JFIFO, SFIFO, JPG
+
+
+
+
+                                                                                 ly
+                 0x3006, 0xc3,   // disable clock of JPEG2x, JPEG
+                 0x4713, 0x03,   // JPEG mode 3
+                 0x4407, 0x04,   // Quantization sacle
+                 0x460b, 0x37,
+
+
+
+
+                                                                              On
+                 0x460c, 0x20,
+                 0x4837, 0x16,   // MIPI global timing
+                 0x3824, 0x04,   // PCLK manual divider
+                 0x5001, 0x83,   // SDE on, CMX on, AWB on
+                 0x3503, 0x00,   // AEC/AGC on
+
+
+
+
+                                                                       D
+     };
+
+     // Write preview table
+
+
+
+
+                                                                     BY
+     for (int i=0; i<sizeof(regVideo)/sizeof(int); i+=2)
+     {
+                 OV5640_write_i2c(regVideo[i], regVideo[i+1]);
+     }
+
+     return 0;
+}
+
+
+
+
+                                                                    for
+int OV5640_capture_setting()
+{
+      // set OV5640 to capture mode
+      int regCapture[] =
+      {                                                        al
+                 // YUV Capture
+                 // 2592 x 1944 3.75fps
+                                                            nti
+                 // 24 MHz input clock, 42Mhz PCLK
+                 0x3035, 0x71, // PLL
+                 0x3036, 0x69, // PLL
+                 0x3c07, 0x07, // lightmeter 1 threshold[7:0]
+                 0x3820, 0x40, // flip
+                                                     de
+
+                 0x3821, 0x06, // mirror
+                 0x3814, 0x11, // timing X inc
+                 0x3815, 0x11, // timing Y inc
+                                            nfi
+
+
+
+                 0x3800, 0x00, // HS
+                 0x3801, 0x00, // HS
+                 0x3802, 0x00, // VS
+                 0x3803, 0x00, // VS
+                 0x3804, 0x0a, // HW (HE)
+                                   Co
+
+
+
+
+                 0x3805, 0x3f, // HW (HE)
+                 0x3806, 0x07, // VH (VE)
+                 0x3807, 0x9f, // VH (VE)
+                 0x3808, 0x0a, // DVPHO
+                 0x3809, 0x20, // DVPHO
+                 0x380a, 0x07, // DVPVO
+                         on
+
+
+
+
+                 0x380b, 0x98, // DVPVO
+                 0x380c, 0x0b, // HTS
+                 0x380d, 0x1c, // HTS
+                 0x380e, 0x07, // VTS
+            isi
+
+
+
+
+                 0x380f, 0xb0, // VTS
+                 0x3813, 0x04, // timing V offset
+                 0x3618, 0x04,
+          iV
+
+
+
+
+                 0x3612, 0x2b,
+                 0x3709, 0x12,
+                 0x370c, 0x00,
+                 0x4004, 0x06, // BLC line number
+   n
+
+
+
+
+                 0x3002, 0x1c, // reset JFIFO, SFIFO, JPG
+                 0x3006, 0xc3, // disable clock of JPEG2x, JPEG
+Om
+
+
+
+
+                 0x4713, 0x02, // JPEG mode 2
+                 0x4407, 0x0c, // Quantization sacle
+                 0x460b, 0x37,
+                 0x460c, 0x20,
+
+
+
+55                                                                        Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+                  0x4837, 0x2c,    // MIPI global timing
+
+
+
+
+                                                                                             ly
+                  0x3824, 0x01,    // PCLK manual divider
+                  0x5001, 0x83,    // SDE on, CMX on, AWB on, scale off
+                  0x3503, 0x03,     // AEC/AGC off
+      };
+
+
+
+
+                                                                                          On
+      // Write capture table
+      for (int i=0; i<sizeof(regCapture)/sizeof(int); i+=2)
+      {
+                  OV5640_write_i2c(regCapture[i], regCapture[i+1]);
+
+
+
+
+                                                                                       D
+      }
+
+      return 0;
+
+
+
+
+                                                                                     BY
+}
+
+int OV5640_af_init()
+{
+     // download firmware
+     // if supported, multiple bytes I2C writes are highly recommended.
+     for (int i=0; i<sizeof(af_firmware)/sizeof(int); i+=2)
+
+
+
+
+                                                                                for
+     {
+                 OVPantherDemo::WriteSCCB(0x78, af_firmware[i], af_firmware[i+1]);
+     }
+
+      return 0;
+}                                                                 al
+int OV5640_auto_focus()
+                                                               nti
+{
+     int temp;
+     // focus
+                    OV5640_write_i2c(0x3022, 0x03);
+                                                        de
+
+      while(1)
+      {
+            // check status
+                                               nfi
+
+
+
+            temp = OV5640_read_i2c(0x3029);
+            if (temp ==0x10) return 0; // focus completed
+      }
+       return 1;
+                                     Co
+
+
+
+
+      Delay(100);
+
+}
+
+int OV5640_get_sysclk()
+{
+                           on
+
+
+
+
+      // calculate sysclk
+      int temp1, temp2;
+      int Multiplier, PreDiv, VCO, SysDiv, Pll_rdiv, Bit_div2x, sclk_rdiv, sysclk;
+             isi
+
+
+
+
+      int sclk_rdiv_map[] = {
+             1, 2, 4, 8};
+           iV
+
+
+
+
+      temp1 = OV5640_read_i2c(0x3034);
+      temp2 = temp1 & 0x0f;
+      if (temp2 == 8 || temp2 == 10) {
+             Bit_div2x = temp2 / 2;
+   n
+
+
+
+
+      }
+Om
+
+
+
+
+      temp1 = OV5640_read_i2c(0x3035);
+      SysDiv = temp1>>4;
+      if(SysDiv == 0) {
+            SysDiv = 16;
+
+
+
+56                                                                                    Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+      }
+
+
+
+
+                                                                                   ly
+      temp1 = OV5640_read_i2c(0x3036);
+      Multiplier = temp1;
+
+
+
+
+                                                                                On
+      temp1 = OV5640_read_i2c(0x3037);
+      PreDiv = temp1 & 0x0f;
+      Pll_rdiv = ((temp1 >> 4) & 0x01) + 1;
+
+      temp1 = OV5640_read_i2c(0x3108);
+
+
+
+
+                                                                         D
+      temp2 = temp1 & 0x03;
+      sclk_rdiv = sclk_rdiv_map[temp2];
+
+
+
+
+                                                                       BY
+      VCO = XVCLK * Multiplier / PreDiv;
+
+      sysclk = VCO / SysDiv / Pll_rdiv * 2 / Bit_div2x / sclk_rdiv;
+
+      return sysclk;
+}
+
+
+
+
+                                                                      for
+int OV5640_get_HTS()
+{
+      // read HTS from register settings
+      int HTS;
+
+      HTS = OV5640_read_i2c(0x380c);                              al
+      HTS = (HTS<<8) + OV5640_read_i2c(0x380d);
+                                                               nti
+      return HTS;
+}
+
+int OV5640_get_VTS()
+{
+                                                       de
+
+      // read VTS from register settings
+      int VTS;
+                                                  nfi
+
+
+
+      VTS = OV5640_read_i2c(0x380e);
+      VTS = (VTS<<8) + OV5640_read_i2c(0x380f);
+
+      return VTS;
+}
+                                      Co
+
+
+
+
+int OV5640_set_VTS(int VTS)
+{
+      // write VTS to registers
+      int temp;
+                            on
+
+
+
+
+      temp = VTS & 0xff;
+      OV5640_write_i2c(0x380f, temp);
+
+      temp = VTS>>8;
+             isi
+
+
+
+
+      OV5640_write_i2c(0x380e, temp);
+
+      return 0;
+           iV
+
+
+
+
+}
+
+int OV5640_get_shutter()
+{
+   n
+
+
+
+
+      // read shutter, in number of line period
+      int shutter;
+Om
+
+
+
+
+      shutter = (OV5640_read_i2c(0x03500) & 0x0f);
+      shutter = (shutter<<8) + OV5640_read_i2c(0x3501);
+      shutter = (shutter<<4) + (OV5640_read_i2c(0x3502)>>4);
+
+
+
+57                                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                        ly
+      return shutter;
+}
+
+int OV5640_set_shutter(int shutter)
+
+
+
+
+                                                                     On
+{
+      // write shutter, in number of line period
+      int temp;
+
+      shutter = shutter & 0xffff;
+
+
+
+
+                                                                  D
+      temp = shutter & 0x0f;
+      temp = temp<<4;
+
+
+
+
+                                                                BY
+      OV5640_write_i2c(0x3502, temp);
+
+      temp = shutter & 0xfff;
+      temp = temp>>4;
+      OV5640_write_i2c(0x3501, temp);
+
+      temp = shutter>>12;
+
+
+
+
+                                                           for
+      OV5640_write_i2c(0x3500, temp);
+
+      return 0;
+}
+
+int OV5640_get_gain16()                                    al
+{
+      // read gain, 16 = 1x
+                                                        nti
+      int gain16;
+
+      gain16 = OV5640_read_i2c(0x350a) & 0x03;
+      gain16 = (gain16<<8) + OV5640_read_i2c(0x350b);
+                                                    de
+
+      return gain16;
+}
+                                                   nfi
+
+
+
+int OV5640_set_gain16(int gain16)
+{
+      // write gain, 16 = 1x
+      int temp;
+      gain16 = gain16 & 0x3ff;
+                                      Co
+
+
+
+
+      temp = gain16 & 0xff;
+      OV5640_write_i2c(0x350b, temp);
+
+      temp = gain16>>8;
+      OV5640_write_i2c(0x350a, temp);
+                              on
+
+
+
+
+      return 0;
+}
+             isi
+
+
+
+
+int OV5640_get_light_frequency()
+{
+      // get banding filter value
+           iV
+
+
+
+
+      int temp, temp1, light_frequency;
+
+      temp = OV5640_read_i2c(0x3c01);
+   n
+
+
+
+
+      if (temp & 0x80) {
+             // manual
+Om
+
+
+
+
+             temp1 = OV5640_read_i2c(0x3c00);
+             if (temp1 & 0x04) {
+                    // 50Hz
+                    light_frequency = 50;
+
+
+
+58                                                               Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+               }
+
+
+
+
+                                                                               ly
+               else {
+                        // 60Hz
+                        light_frequency = 60;
+               }
+
+
+
+
+                                                                            On
+      }
+      else {
+               // auto
+               temp1 = OV5640_read_i2c(0x3c0c);
+               if (temp1 & 0x01) {
+
+
+
+
+                                                                     D
+                      // 50Hz
+                      light_frequency = 50;
+               }
+
+
+
+
+                                                                   BY
+               else {
+                      // 60Hz
+               }
+      }
+      return light_frequency;
+}
+
+
+
+
+                                                                  for
+void OV5640_set_bandingfilter()
+{
+      int preview_VTS;
+      int band_step60, max_band60, band_step50, max_band50;
+
+      // read preview PCLK                                  al
+      preview_sysclk = OV5640_get_sysclk();
+                                                         nti
+      // read preview HTS
+      preview_HTS = OV5640_get_HTS();
+
+      // read preview VTS
+      preview_VTS = OV5640_get_VTS();
+                                                  de
+
+      // calculate banding filter
+      // 60Hz
+                                                nfi
+
+
+
+      band_step60 = preview_sysclk * 100/preview_HTS * 100/120;
+      OV5640_write_i2c(0x3a0a, (band_step60 >> 8));
+      OV5640_write_i2c(0x3a0b, (band_step60 & 0xff));
+
+      max_band60 = int((preview_VTS-4)/band_step60);
+                                          Co
+
+
+
+
+      OV5640_write_i2c(0x3a0d, max_band60);
+
+      // 50Hz
+      band_step50 = preview_sysclk * 100/preview_HTS;
+      OV5640_write_i2c(0x3a08, (band_step50 >> 8));
+      OV5640_write_i2c(0x3a09, (band_step50 & 0xff));
+                                on
+
+
+
+
+      max_band50 = int((preview_VTS-4)/band_step50);
+      OV5640_write_i2c(0x3a0e, max_band50);
+}
+             isi
+
+
+
+
+int OV5640_set_AE_target(int target)
+{
+           iV
+
+
+
+
+      // stable in high
+      int fast_high, fast_low;
+      AE_low = target * 23 / 25; // 0.92
+      AE_high = target * 27 / 25; // 1.08
+   n
+
+
+
+
+      fast_high = AE_high<<1;
+Om
+
+
+
+
+      if(fast_high>255)
+             fast_high = 255;
+
+      fast_low = AE_low>>1;
+
+
+
+59                                                                      Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                   ly
+      OV5640_write_i2c(0x3a0f, AE_high);
+      OV5640_write_i2c(0x3a10, AE_low);
+      OV5640_write_i2c(0x3a1b, AE_high);
+      OV5640_write_i2c(0x3a1e, AE_low);
+
+
+
+
+                                                                On
+      OV5640_write_i2c(0x3a11, fast_high);
+      OV5640_write_i2c(0x3a1f, fast_low);
+
+      return 0;
+}
+
+
+
+
+                                                             D
+int OV5640_init()
+{
+
+
+
+
+                                                           BY
+      // initialize OV5640
+      OV5640_init_setting();
+
+      return 0;
+}
+
+int OV5640_preview()
+
+
+
+
+                                                      for
+{
+      // set OV5640 to preview mode
+      OV5640_preview_setting();
+
+      // calculate banding filter
+      OV5640_set_bandingfilter();                     al
+      // set ae_target
+                                                   nti
+      OV5640_set_AE_target(AE_Target);
+
+      // update night mode setting
+      OV5640_set_night_mode(m_iCombo_NightMode);
+                                              de
+
+      // download auto focus firmware
+      OV5640_af_init();
+                                             nfi
+
+
+
+      return 0;
+}
+
+int OV5640_return_to_preview()
+{
+                                    Co
+
+
+
+
+      // release focus
+      OV5640_write_i2c(0x3022, 0x08);
+
+      // set OV5640 to preview mode
+      OV5640_preview_setting();
+                         on
+
+
+
+
+      // calculate banding filter
+      OV5640_set_bandingfilter();
+
+      // set ae_target
+             isi
+
+
+
+
+      OV5640_set_AE_target(AE_Target);
+
+      // update night mode setting
+           iV
+
+
+
+
+      OV5640_set_night_mode(m_iCombo_NightMode);
+
+      // re-launch auto focus zones
+      OV5640_write_i2c(0x3022, 0x12);
+   n
+
+
+
+
+      return 0;
+Om
+
+
+
+
+}
+
+int OV5640_video()
+{
+
+
+
+60                                                          Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+      // set OV5640 to video mode
+
+
+
+
+                                                                                               ly
+      OV5640_video_setting();
+
+      // calculate banding filter
+      OV5640_set_bandingfilter();
+
+
+
+
+                                                                                            On
+      // set ae_target
+      OV5640_set_AE_target(AE_Target);
+
+      // turn off night mmode
+
+
+
+
+                                                                                         D
+      OV5640_set_night_mode(0);
+
+      return 0;
+
+
+
+
+                                                                                       BY
+}
+
+
+int OV5640_capture()
+{
+      // set OV5640 to capture mode
+      int preview_shutter, preview_gain16, average;
+
+
+
+
+                                                                              for
+      int capture_shutter, capture_gain16;
+      int capture_sysclk, capture_HTS, capture_VTS;
+      int light_frequency, capture_bandingfilter, capture_max_band;
+      long capture_gain16_shutter;
+
+      //auto focus                                               al
+      OV5640_auto_focus();
+                                                              nti
+      // read preview shutter
+      preview_shutter = OV5640_get_shutter();
+
+      // read preview gain
+      preview_gain16 = OV5640_get_gain16();
+                                                      de
+
+      // get average
+      average = OV5640_read_i2c(0x56a1);
+                                              nfi
+
+
+
+      // turn off night mode for capture
+      OV5640_set_night_mode(0);
+
+      // turn off overlay
+                                      Co
+
+
+
+
+       OV5640_write_i2c(0x3022, 0x06);
+
+      // Write capture setting
+      OV5640_capture_setting();
+
+      // read capture VTS
+                           on
+
+
+
+
+      capture_VTS = OV5640_get_VTS();
+      capture_HTS = OV5640_get_HTS();
+      capture_sysclk = OV5640_get_sysclk();
+             isi
+
+
+
+
+      // calculate capture banding filter
+      light_frequency = OV5640_get_light_frequency();
+      if (light_frequency == 60) {
+           iV
+
+
+
+
+             // 60Hz
+             capture_bandingfilter = capture_sysclk * 100 / capture_HTS * 100 / 120;
+      }
+      else {
+   n
+
+
+
+
+             // 50Hz
+             capture_bandingfilter = capture_sysclk * 100 / capture_HTS;
+Om
+
+
+
+
+      }
+      capture_max_band = int((capture_VTS - 4)/capture_bandingfilter);
+
+      // calculate capture shutter/gain16
+
+
+
+61                                                                                      Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+      if (average > AE_low && average < AE_high) {
+
+
+
+
+                                                                                                                     ly
+             // in stable range
+             capture_gain16_shutter = preview_gain16 * preview_shutter * capture_sysclk/preview_sysclk *
+preview_HTS/capture_HTS * AE_Target / average;
+      }
+
+
+
+
+                                                                                                                  On
+      else {
+             capture_gain16_shutter = preview_gain16 * preview_shutter * capture_sysclk/preview_sysclk *
+preview_HTS/capture_HTS;
+      }
+
+
+
+
+                                                                                                 D
+      // gain to shutter
+      if(capture_gain16_shutter < (capture_bandingfilter * 16)) {
+             // shutter < 1/100
+
+
+
+
+                                                                                               BY
+             capture_shutter = capture_gain16_shutter/16;
+             if(capture_shutter <1)
+                   capture_shutter = 1;
+
+               capture_gain16 = capture_gain16_shutter/capture_shutter;
+               if(capture_gain16 < 16)
+                     capture_gain16 = 16;
+
+
+
+
+                                                                                   for
+      }
+      else {
+               if(capture_gain16_shutter > (capture_bandingfilter*capture_max_band*16)) {
+                      // exposure reach max
+                      capture_shutter = capture_bandingfilter*capture_max_band;
+                      capture_gain16 = capture_gain16_shutter / capture_shutter;
+                                                                     al
+               }
+               else {
+                                                                  nti
+                      // 1/100 < capture_shutter =< max, capture_shutter = n/100
+                      capture_shutter = (int (capture_gain16_shutter/16/capture_bandingfilter)) * capture_bandingfilter;
+                      capture_gain16 = capture_gain16_shutter / capture_shutter;
+               }
+      }
+                                                           de
+
+
+      // write capture gain
+                                                  nfi
+
+
+
+      OV5640_set_gain16(capture_gain16);
+
+      // write capture shutter
+      if (capture_shutter > (capture_VTS - 4)) {
+             capture_VTS = capture_shutter + 4;
+                                        Co
+
+
+
+
+             OV5640_set_VTS(capture_VTS);
+      }
+      OV5640_set_shutter(capture_shutter);
+
+      // skip 2 vysnc
+                              on
+
+
+
+
+      // start capture at 3rd vsync
+
+      return 0;
+}
+             isi
+   n       iV
+Om
+
+
+
+
+62                                                                                                         Company Confidential
+OV5640 Auto FocusCamera Module Application Notes
+
+
+
+
+                                                                                   ly
+Revision History
+Rev 2.01
+
+
+
+
+                                                                                On
+ Merge from “OV5640 Camera Module Software Application Notes” and “OV5640 Camera
+Module Hardware Application Notes”.
+Rev 2.10
+
+
+
+
+                                                                     D
+  Add auto focus support.
+
+
+
+
+                                                                   BY
+Rev 2.11
+  Update contrast setting(as DB version A10/AM10).
+  Add 4.10 Scale.
+
+
+
+
+                                                          for
+  Update demo driver. Move driver code from “Form1.h” to “PantherDemo.cpp”
+
+
+R 2.12                                            al
+  Fixed capture exposure bug in driver code.
+                                               nti
+  Add “write_i2c(0x4005, 0x1a); // BLC always update” in initial setting.
+  Update Initial Setting
+                                        de
+
+
+R2.13
+                                  nfi
+
+
+
+  Add “4.3 Drive Capability” and “4.4 I/O control”
+                            Co
+                    on
+           isi
+   n     iV
+Om
+
+
+
+
+63                                                                          Company Confidential
+
