@@ -22,6 +22,11 @@ typedef enum {
  * also covers the camera interface. */
 CameraStatus Camera_Init(void);
 
+/* Start the camera again after its pictures stopped; takes some 100 ms. The receiver keeps
+ * running and continues with the next picture. reset00: the camera's register 0x3000 before
+ * the restart, to find the reason (normally 0x60; 0xFF if the camera did not answer). */
+CameraStatus Camera_Restart(uint8_t *reset00);
+
 /* Next picture, or NULL if none has arrived. Give it back with Camera_ReleaseFrame(). */
 const void *Camera_GetFrame(void);
 void Camera_ReleaseFrame(const void *frame);

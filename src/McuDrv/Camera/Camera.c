@@ -25,6 +25,12 @@
 #define OV5640_REG_ID   0x300Au /* two bytes */
 #define OV5640_ID       0x5640u
 
+/* 1 = block held in reset. NXP's driver writes 0, which starts the camera's own processor
+ * although no firmware was loaded into it. Bit 0 (array control) must stay 0: when it was
+ * found set, the camera sent no more pictures. */
+#define OV5640_REG_RESET00  0x3000u
+#define OV5640_RESET00_MCU  0x60u /* bit 6: program memory, bit 5: processor */
+
 /* Exposure time in steps of one flicker period of the lamps (1/100 s at 50 Hz mains).
  * NXP's driver leaves this off. Registers as in Linux's drivers/media/i2c/ov5640.c. */
 #if CAMERA_MAINS_HZ != 50 && CAMERA_MAINS_HZ != 60
@@ -194,6 +200,36 @@ static bool init_mipi(void)
     return true;
 }
 
+/* Powers the camera up, resets it, loads its registers and starts it. */
+static CameraStatus start_device(void)
+{
+    const camera_config_t device = {
+        .pixelFormat = kVIDEO_PixelFormatRGB565,
+        .bytesPerPixel = 2u,
+        .resolution = FSL_VIDEO_RESOLUTION(CAMERA_WIDTH, CAMERA_HEIGHT),
+        .interface = kCAMERA_InterfaceMIPI,
+        .controlFlags = CONTROL_FLAGS,
+        .framePerSec = FRAMES_PER_SECOND,
+        .csiLanes = MIPI_LANES,
+    };
+    const uint8_t reset00 = OV5640_RESET00_MCU;
+    uint8_t id[2] = { 0u, 0u };
+
+    if (CAMERA_DEVICE_Init(&s_device, &device) != kStatus_Success ||
+        i2c_receive(OV5640_I2C_ADDR, OV5640_REG_ID, 2u, id, sizeof id) != kStatus_Success) {
+        return CAMERA_NO_ANSWER;
+    }
+    if ((((uint32_t)id[0] << 8) | id[1]) != OV5640_ID) {
+        return CAMERA_WRONG_CHIP;
+    }
+    if (i2c_send(OV5640_I2C_ADDR, OV5640_REG_RESET00, 2u, &reset00, 1u) != kStatus_Success ||
+        init_flicker_filter() != kStatus_Success ||
+        CAMERA_DEVICE_Start(&s_device) != kStatus_Success) {
+        return CAMERA_NO_ANSWER;
+    }
+    return CAMERA_OK;
+}
+
 CameraStatus Camera_Init(void)
 {
     /* The camera sends RGB565; the MIPI receiver widens it to 24 bits. */
@@ -206,16 +242,7 @@ CameraStatus Camera_Init(void)
         .controlFlags = CONTROL_FLAGS,
         .framePerSec = FRAMES_PER_SECOND,
     };
-    const camera_config_t device = {
-        .pixelFormat = kVIDEO_PixelFormatRGB565,
-        .bytesPerPixel = 2u,
-        .resolution = FSL_VIDEO_RESOLUTION(CAMERA_WIDTH, CAMERA_HEIGHT),
-        .interface = kCAMERA_InterfaceMIPI,
-        .controlFlags = CONTROL_FLAGS,
-        .framePerSec = FRAMES_PER_SECOND,
-        .csiLanes = MIPI_LANES,
-    };
-    uint8_t id[2] = { 0u, 0u };
+    CameraStatus status;
 
     init_pins();
     init_i2c();
@@ -223,24 +250,22 @@ CameraStatus Camera_Init(void)
     if (CAMERA_RECEIVER_Init(&s_receiver, &receiver, NULL, NULL) != kStatus_Success || !init_mipi()) {
         return CAMERA_ERROR;
     }
-
-    /* Powers the camera up, resets it and loads its registers. */
-    if (CAMERA_DEVICE_Init(&s_device, &device) != kStatus_Success ||
-        i2c_receive(OV5640_I2C_ADDR, OV5640_REG_ID, 2u, id, sizeof id) != kStatus_Success) {
-        return CAMERA_NO_ANSWER;
-    }
-    if ((((uint32_t)id[0] << 8) | id[1]) != OV5640_ID) {
-        return CAMERA_WRONG_CHIP;
-    }
-    if (init_flicker_filter() != kStatus_Success ||
-        CAMERA_DEVICE_Start(&s_device) != kStatus_Success) {
-        return CAMERA_NO_ANSWER;
+    status = start_device();
+    if (status != CAMERA_OK) {
+        return status;
     }
 
     for (uint32_t i = 0; i < FRAMES; i++) {
         Camera_ReleaseFrame(s_frame[i]);
     }
     return (CAMERA_RECEIVER_Start(&s_receiver) == kStatus_Success) ? CAMERA_OK : CAMERA_ERROR;
+}
+
+CameraStatus Camera_Restart(uint8_t *reset00)
+{
+    *reset00 = 0xFFu;
+    (void)i2c_receive(OV5640_I2C_ADDR, OV5640_REG_RESET00, 2u, reset00, 1u);
+    return start_device();
 }
 
 const void *Camera_GetFrame(void)

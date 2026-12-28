@@ -44,7 +44,7 @@ Instead of a picture the display can show one colour:
 | Colour | Meaning |
 |--------|---------|
 | red | no camera found, or not an OV5640 |
-| yellow | camera found, but no picture arrives |
+| yellow | camera found, but no picture arrives; the camera is restarted every 2 seconds until one does |
 | blue | setup error in the chip |
 
 The reason is also printed over RTT (`CAM: ...`); `.\scripts\check.ps1` shows it.

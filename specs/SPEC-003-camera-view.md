@@ -25,6 +25,9 @@ Show the picture of the OV5640 camera on J2 live on the display on J48, as NXP's
   `CAM: OV5640 found` or the error, then once `CAM: <n> pictures in <t> ms, display underruns in <m>`.
 - **R6** GPIO_AD_26 (red LED and camera power-down) shall be low while the camera runs.
 - **R7** Lamps on 50 Hz or 60 Hz mains (`CAMERA_MAINS_HZ`) shall not make the picture flicker.
+- **R8** When no picture arrives for 1 s, the program shall restart the camera, and again every 2 s
+  until pictures arrive. It shall print `CAM: restart done` or `CAM: restart failed` with the
+  camera's register 0x3000, and `CAM: pictures are back`.
 
 ## Constraints
 
@@ -39,3 +42,4 @@ Show the picture of the OV5640 camera on J2 live on the display on J48, as NXP's
 | AC3 | Periodic tasks stay on time | HIL: `no overruns` |
 | AC4 | Builds with 0 warnings | build |
 | AC5 | Picture is live, colours are right | manual: look at the display |
+| AC6 | Picture returns by itself after a camera stop | manual: set bit 0 of the camera's register 0x3000 through the probe |

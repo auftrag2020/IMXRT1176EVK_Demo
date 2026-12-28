@@ -10,6 +10,7 @@
 #include "Pxp.h"
 
 #define NO_PICTURE_MS 1000u
+#define RESTART_MS    2000u /* from one restart of the camera to the next */
 #define RATE_FRAMES   90u /* measure the picture rate once, over this many */
 
 /* RGB565 */
@@ -26,6 +27,7 @@ static uint32_t s_back; /* the frame that is not shown */
 static bool s_running;
 static bool s_no_picture;
 static uint32_t s_last_picture;
+static uint32_t s_last_restart;
 
 static void fill_back(uint16_t color)
 {
@@ -106,6 +108,16 @@ void CameraView_Init(void)
     }
 }
 
+static void restart_camera(void)
+{
+    uint8_t reset00;
+    CameraStatus status = Camera_Restart(&reset00);
+
+    printf("CAM: restart %s, register 0x3000 was 0x%02X\r\n",
+           (status == CAMERA_OK) ? "done" : "failed", (unsigned int)reset00);
+    s_last_restart = Os_TimeMs();
+}
+
 void CameraView_Step(void)
 {
     const void *picture = s_running ? Camera_GetFrame() : NULL;
@@ -116,6 +128,9 @@ void CameraView_Step(void)
             s_no_picture = true;
             printf("CAM: no picture from the camera\r\n");
             show_color(COLOR_YELLOW);
+            restart_camera();
+        } else if (s_no_picture && Os_TimeMs() - s_last_restart > RESTART_MS) {
+            restart_camera();
         }
         Os_DelayMs(1u);
         return;
@@ -130,7 +145,10 @@ void CameraView_Step(void)
         return;
     }
     show_back();
-    s_no_picture = false;
+    if (s_no_picture) {
+        s_no_picture = false;
+        printf("CAM: pictures are back\r\n");
+    }
     s_last_picture = Os_TimeMs();
     print_rate();
 }
